@@ -562,6 +562,27 @@ window.addEventListener('load',()=>requestAnimationFrame(()=>window.scrollTo({to
 @media print{.site-footer-wrap{display:none!important}}
 </style>
 <link rel="stylesheet" href="./majalis-hatta.css?v=1.15.20">
+<style>
+#attendeesList .participant-id-field[hidden],#participantIdHint[hidden]{display:none!important}
+#attendeesList .participant-id-number{direction:ltr;text-align:center;min-width:0;font-variant-numeric:tabular-nums}
+#attendeesList .participant-id-number:invalid{border-color:var(--red)}
+#participantIdHint{font-size:12px;color:var(--muted);margin:8px 0}
+@media(min-width:901px){
+ #attendeesList.with-private-ids .participant-item{grid-template-columns:34px minmax(0,1.45fr) minmax(0,.95fr) minmax(130px,.82fr) minmax(145px,.75fr) 38px}
+ #attendeesList.with-private-ids .participant-ownership-row{grid-column:2/6}
+}
+@media(max-width:900px){
+ #attendeesList.with-private-ids .participant-item{grid-template-columns:30px minmax(0,1fr) 38px}
+ #attendeesList.with-private-ids .participant-index{grid-area:1/1}
+ #attendeesList.with-private-ids .participant-name{grid-area:1/2}
+ #attendeesList.with-private-ids .participant-role{grid-area:2/2}
+ #attendeesList.with-private-ids .participant-id-field{grid-area:3/2}
+ #attendeesList.with-private-ids .participant-quorum{grid-area:4/2}
+ #attendeesList.with-private-ids .participant-delete{grid-area:1/3}
+ #attendeesList.with-private-ids .participant-ownership-row{grid-column:1/-1}
+}
+@media print{.participant-id-field,#participantIdHint{display:none!important}}
+</style>
 </head>
 <body>
 <header class="hero">
@@ -722,6 +743,7 @@ window.addEventListener('load',()=>requestAnimationFrame(()=>window.scrollTo({to
         <div class="section-head"><div><h2>المشاركون وصفاتهم</h2><p>أضف أعضاء الاجتماع والمدعوين وصفة كل شخص. تسجل حالة الحضور لاحقا عند إدارة الاجتماع.</p></div><div class="step-label">المرحلة الثانية</div></div>
         <div class="button-row"><button class="btn primary" id="addAttendee" data-add-attendee type="button">إضافة مشارك</button></div>
         <div class="ownership-summary" id="ownershipSummary" hidden></div>
+        <p id="participantIdHint" hidden>رقم الهوية اختياري ويحفظ مع سجل الاجتماع فقط عند الضغط على «حفظ الاجتماع». لا يظهر في الوثائق ولا يرسل إلى المساعد.</p>
         <div class="item-list" id="attendeesList"></div>
         <div class="info-help compact participants-quick-help"><span class="info-mark">i</span><span>فعّل احتساب النصاب للأعضاء الذين يدخل حضورهم ضمن النصاب، واتركه متوقفا لأمين السر والرئيس التنفيذي والضيوف والمدعوين ما لم تكن لهم عضوية محتسبة.</span></div>
         <div class="button-row participants-add-bottom"><button class="btn soft" id="addAttendeeBottom" data-add-attendee type="button">إضافة مشارك آخر</button></div>
@@ -1364,7 +1386,7 @@ function syncOwnershipCapitalUI(){
 }
 function ownershipTotals(){return attendees.reduce((a,p)=>{p=normalizeParticipant(p);a.ownedUnits+=cleanNumber(p.ownedUnits);a.proxyUnits+=cleanNumber(p.proxyUnits);a.votes+=participantVoteTotal(p);return a},{ownedUnits:0,proxyUnits:0,votes:0})}
 function renderOwnershipSummary(){const box=$('ownershipSummary');if(!box)return;if(!ownershipRegisterEnabled()){box.hidden=true;box.innerHTML='';return}const totals=ownershipTotals(),unitsTotal=capitalUnitsTotal(),votesTotal=capitalVotesTotal(),represented=totals.ownedUnits+totals.proxyUnits,unitOver=unitsTotal>0&&totals.ownedUnits>unitsTotal,voteOver=votesTotal>0&&totals.votes>votesTotal,unitWord=ownershipUnitWord();box.hidden=false;box.innerHTML=`<div class="ownership-summary-card ${unitOver?'bad':''}"><span>إجمالي ${unitWord}</span><strong class="latin-number">${unitsTotal||0}</strong></div><div class="ownership-summary-card"><span>المملوك بالأصالة</span><strong class="latin-number">${totals.ownedUnits}</strong></div><div class="ownership-summary-card"><span>${unitWord} الممثلة في الاجتماع</span><strong class="latin-number">${represented}</strong><small class="latin-number">من إجمالي ${unitsTotal||0} (${percentText(represented,unitsTotal)})</small></div><div class="ownership-summary-card ${voteOver?'bad':''}"><span>حقوق التصويت الممثلة</span><strong class="latin-number">${totals.votes}</strong><small class="latin-number">من إجمالي ${votesTotal||0} (${percentText(totals.votes,votesTotal)})</small></div>`}
-function attendeeCard(item,i){item=normalizeParticipant(item);const ownership=ownershipRegisterEnabled(),unit=ownershipUnitSingular(),unitWord=ownershipUnitWord(),basis=ownershipVotingBasis(),customVotes=basis==='custom',displayOwnedVotes=basis==='equalUnits'?item.ownedUnits:basis==='none'?'':item.ownedVotes,displayProxyVotes=basis==='equalUnits'?item.proxyUnits:basis==='none'?'':item.proxyVotes,unitTotal=participantUnitTotal(item),voteTotal=participantVoteTotal(item),unitPct=percentText(unitTotal,capitalUnitsTotal()),votePct=percentText(voteTotal,capitalVotesTotal());return `<div class="item participant-item ${ownership?'ownership-active':''}" data-id="${item.id}"><span class="number participant-index">${i+1}</span><div class="participant-field participant-name"><label>الاسم</label><input class="control attendee-input" data-key="name" value="${esc(item.name)}" placeholder="اسم المشارك"></div><div class="participant-field participant-role"><label>الصفة</label><input class="control attendee-input" data-key="role" value="${esc(item.role)}" placeholder="عضو مجلس، شريك، مساهم، أمين سر..."></div><div class="participant-field participant-quorum"><label>النصاب</label><label class="quorum-check"><input type="checkbox" class="attendee-quorum" data-key="countsQuorum" ${item.countsQuorum?'checked':''}><span>يحتسب في النصاب</span></label></div><button class="icon-btn remove participant-delete" type="button" data-remove-attendee="${item.id}" title="حذف المشارك" aria-label="حذف المشارك">${iconTrash}</button>${ownership?`<div class="participant-ownership-row"><div><label>الفئة</label><input class="control attendee-input" data-key="ownershipClass" value="${esc(item.ownershipClass)}" placeholder="عادية أو فئة أ"></div><div><label>${unit} بالأصالة</label><input class="control attendee-input latin-number" data-key="ownedUnits" inputmode="numeric" value="${esc(item.ownedUnits)}" placeholder="0"></div><div><label>${unit} بالنيابة</label><input class="control attendee-input latin-number" data-key="proxyUnits" inputmode="numeric" value="${esc(item.proxyUnits)}" placeholder="0"></div><div><label>أصوات بالأصالة</label><input class="control attendee-input latin-number ${customVotes?'':'ownership-computed'}" data-key="ownedVotes" inputmode="numeric" value="${esc(displayOwnedVotes)}" ${customVotes?'':'readonly'}></div><div><label>أصوات بالنيابة</label><input class="control attendee-input latin-number ${customVotes?'':'ownership-computed'}" data-key="proxyVotes" inputmode="numeric" value="${esc(displayProxyVotes)}" ${customVotes?'':'readonly'}></div><div><label>النسب من الإجمالي</label><div class="participant-ownership-percent"><span>نسبة ${unitWord}: <bdi>${unitPct}</bdi></span><span>نسبة حقوق التصويت: <bdi>${votePct}</bdi></span></div></div></div>`:''}</div>`}
+function attendeeCard(item,i){item=normalizeParticipant(item);const ownership=ownershipRegisterEnabled(),unit=ownershipUnitSingular(),unitWord=ownershipUnitWord(),basis=ownershipVotingBasis(),customVotes=basis==='custom',displayOwnedVotes=basis==='equalUnits'?item.ownedUnits:basis==='none'?'':item.ownedVotes,displayProxyVotes=basis==='equalUnits'?item.proxyUnits:basis==='none'?'':item.proxyVotes,unitTotal=participantUnitTotal(item),voteTotal=participantVoteTotal(item),unitPct=percentText(unitTotal,capitalUnitsTotal()),votePct=percentText(voteTotal,capitalVotesTotal());return `<div class="item participant-item ${ownership?'ownership-active':''}" data-id="${item.id}"><span class="number participant-index">${i+1}</span><div class="participant-field participant-name"><label>الاسم</label><input class="control attendee-input" data-key="name" value="${esc(item.name)}" placeholder="اسم المشارك"></div><div class="participant-field participant-role"><label>الصفة</label><input class="control attendee-input" data-key="role" value="${esc(item.role)}" placeholder="عضو مجلس، شريك، مساهم، أمين سر..."></div><div class="participant-field participant-id-field" hidden><label>الهوية · داخلي</label><input type="text" inputmode="numeric" autocomplete="off" spellcheck="false" dir="ltr" aria-label="رقم الهوية للمشارك ${i+1}" class="control participant-id-number" placeholder="رقم الهوية"></div><div class="participant-field participant-quorum"><label>النصاب</label><label class="quorum-check"><input type="checkbox" class="attendee-quorum" data-key="countsQuorum" ${item.countsQuorum?'checked':''}><span>يحتسب في النصاب</span></label></div><button class="icon-btn remove participant-delete" type="button" data-remove-attendee="${item.id}" title="حذف المشارك" aria-label="حذف المشارك">${iconTrash}</button>${ownership?`<div class="participant-ownership-row"><div><label>الفئة</label><input class="control attendee-input" data-key="ownershipClass" value="${esc(item.ownershipClass)}" placeholder="عادية أو فئة أ"></div><div><label>${unit} بالأصالة</label><input class="control attendee-input latin-number" data-key="ownedUnits" inputmode="numeric" value="${esc(item.ownedUnits)}" placeholder="0"></div><div><label>${unit} بالنيابة</label><input class="control attendee-input latin-number" data-key="proxyUnits" inputmode="numeric" value="${esc(item.proxyUnits)}" placeholder="0"></div><div><label>أصوات بالأصالة</label><input class="control attendee-input latin-number ${customVotes?'':'ownership-computed'}" data-key="ownedVotes" inputmode="numeric" value="${esc(displayOwnedVotes)}" ${customVotes?'':'readonly'}></div><div><label>أصوات بالنيابة</label><input class="control attendee-input latin-number ${customVotes?'':'ownership-computed'}" data-key="proxyVotes" inputmode="numeric" value="${esc(displayProxyVotes)}" ${customVotes?'':'readonly'}></div><div><label>النسب من الإجمالي</label><div class="participant-ownership-percent"><span>نسبة ${unitWord}: <bdi>${unitPct}</bdi></span><span>نسبة حقوق التصويت: <bdi>${votePct}</bdi></span></div></div></div>`:''}</div>`}
 function refreshParticipantOwnershipCard(card,item){if(!card||!item||!ownershipRegisterEnabled())return;item=normalizeParticipant(item);const ownVotes=card.querySelector('[data-key="ownedVotes"]'),proxyVotes=card.querySelector('[data-key="proxyVotes"]'),percent=card.querySelector('.participant-ownership-percent'),basis=ownershipVotingBasis();if(basis!=='custom'){if(ownVotes)ownVotes.value=basis==='equalUnits'?item.ownedUnits:'';if(proxyVotes)proxyVotes.value=basis==='equalUnits'?item.proxyUnits:''}if(percent)percent.innerHTML=`<span>نسبة ${ownershipUnitWord()}: <bdi>${percentText(participantUnitTotal(item),capitalUnitsTotal())}</bdi></span><span>نسبة حقوق التصويت: <bdi>${percentText(participantVoteTotal(item),capitalVotesTotal())}</bdi></span>`}
 function officerElements(role){return {mode:$(role+'SourceMode'),participant:$(role+'ParticipantId'),manual:$(role+'ManualName'),value:$(role+'Name'),hint:$(role==='chair'?'chairSelectionHint':'secretaryHint')}}
 function participantById(id){return attendees.find(p=>String(p.id)===String(id||''))}
@@ -1415,7 +1437,7 @@ function updateOfficerFromControl(target){
 function attendanceCard(item,i){item=normalizeParticipant(item);return `<div class="attendance-row" data-attendance-id="${item.id}"><div class="attendance-person"><strong>${i+1}. ${esc(item.name||'مشارك دون اسم')}</strong><span>${esc(item.role||'الصفة غير مدخلة')}${item.countsQuorum?' · يحتسب في النصاب':' · خارج احتساب النصاب'}</span></div><select class="control attendance-input attendance-select" data-key="attendance" aria-label="حالة حضور ${esc(item.name||'المشارك')}"><option value="pending" ${item.attendance==='pending'?'selected':''}>لم يسجل بعد</option><option value="inperson" ${item.attendance==='inperson'?'selected':''}>حضوري</option><option value="remote" ${item.attendance==='remote'?'selected':''}>عن بعد</option><option value="absent" ${item.attendance==='absent'?'selected':''}>غائب</option><option value="not_attended" ${item.attendance==='not_attended'?'selected':''}>لم يحضر</option><option value="excused" ${item.attendance==='excused'?'selected':''}>معتذر</option></select></div>`}
 function syncAttendanceCounts(){const eligible=attendees.filter(x=>normalizeParticipant(x).countsQuorum);const present=eligible.filter(x=>['inperson','remote'].includes(normalizeParticipant(x).attendance));if($('eligibleCount'))$('eligibleCount').value=eligible.length;if($('presentCount'))$('presentCount').value=present.length}
 function renderAttendanceManager(){if(!$('attendanceManagementList'))return;$('attendanceManagementList').innerHTML=attendees.length?attendees.map(attendanceCard).join(''):'<div class="empty">أضف المشاركين في المرحلة الثانية، ثم عد لإدارة الاجتماع لتسجيل حضورهم.</div>';syncAttendanceCounts();renderDocuments()}
-function renderAttendees(){attendees=attendees.map(normalizeParticipant);$('attendeesList').innerHTML=attendees.length?attendees.map(attendeeCard).join(''):'<div class="empty">أضف أعضاء الاجتماع والمدعوين وصفة كل شخص.</div>';renderOwnershipSummary();syncOfficerSelectors();renderAttendanceManager();renderDocuments();updateCompletionIndicators();}
+function renderAttendees(){attendees=attendees.map(normalizeParticipant);$('attendeesList').innerHTML=attendees.length?attendees.map(attendeeCard).join(''):'<div class="empty">أضف أعضاء الاجتماع والمدعوين وصفة كل شخص.</div>';$('attendeesList').dispatchEvent(new Event('majalis:participants-rendered'));renderOwnershipSummary();syncOfficerSelectors();renderAttendanceManager();renderDocuments();updateCompletionIndicators();}
 function normalizeParticipantVoteChoice(value){return ['موافق','غير موافق','ممتنع','لم يصوت'].includes(value)?value:'لم يصوت'}
 function normalizeParticipantVoteMap(value){const source=value&&typeof value==='object'&&!Array.isArray(value)?value:{};return Object.fromEntries(Object.entries(source).map(([id,choice])=>[String(id),normalizeParticipantVoteChoice(choice)]))}
 function normalizeAgendaItem(item){const source=item||{},purpose=source.purpose||'مناقشة',ballotPreferenceSet=source.ballotPreferenceSet===true,includeInBallot=ballotPreferenceSet?source.includeInBallot===true:(source.includeInBallot===true||purpose==='تصويت'),participantVotes=normalizeParticipantVoteMap(source.participantVotes),voteTallySource=source.voteTallySource==='participants'?'participants':'manual';return {id:source.id??Date.now(),title:source.title||'',purpose,discussion:source.discussion||'',decision:source.decision||'',owner:source.owner||'',dueCalendar:source.dueCalendar||'gregorian',dueUseBoth:source.dueUseBoth===true,dueDay:source.dueDay||'',dueMonth:source.dueMonth||'',dueYear:source.dueYear||'',vote:source.vote||'لم يجر تصويت',includeInBallot,ballotPreferenceSet,votesFor:numericFieldValue(source.votesFor),votesAgainst:numericFieldValue(source.votesAgainst),votesAbstain:numericFieldValue(source.votesAbstain),participantVotes,voteTallySource}}
@@ -2212,6 +2234,62 @@ await setPersistence(auth,browserLocalPersistence).catch(console.error);
 
 const A=id=>document.getElementById(id);
 const adminState={user:null,organizations:[],meetings:[],currentOrganization:null,currentMeetingId:null,currentMeetingArchiveSequence:null,currentMeetingLabel:'',signatureMeetingId:null,dirty:false,savingMeeting:false};
+// Keep identity numbers out of attendees, form fields, snapshots, search, local drafts and assistant context.
+// Only the authenticated meeting editor owns this map. Use an array in Firestore so removals replace old values.
+const participantNumbers=new Map();
+const attendeeList=A('attendeesList');
+const mayEditNumbers=()=>adminState.user?.uid===NAIF_UID&&!!adminState.currentOrganization;
+const maskedNumber=value=>value.length===10?'••••••'+value.slice(-4):'•'.repeat(Math.min(value.length,10));
+let participantNumbersDirty=false;
+function syncNumberFields(){
+  const enabled=mayEditNumbers(),currentKeys=new Set();
+  A('participantIdHint').hidden=!enabled;
+  attendeeList.classList.toggle('with-private-ids',enabled);
+  for(const card of attendeeList.querySelectorAll('.participant-item')){
+    const key=card.dataset.id,field=card.querySelector('.participant-id-field'),input=field.querySelector('input');
+    currentKeys.add(key);
+    field.hidden=!enabled;
+    input.disabled=!enabled;
+    const value=enabled?participantNumbers.get(key)||'':'';
+    input.value=maskedNumber(value);
+    input.setCustomValidity(value&&value.length!==10?'أدخل رقم الهوية من 10 أرقام أو اترك الحقل فارغا.':'');
+  }
+  for(const key of participantNumbers.keys())if(!currentKeys.has(key)){
+    participantNumbers.delete(key);
+    participantNumbersDirty=true;
+  }
+}
+function loadParticipantNumbers(rows=[]){
+  participantNumbers.clear();
+  if(mayEditNumbers()&&Array.isArray(rows))for(const row of rows){
+    if(row?.participantId!=null&&/^\d{10}$/.test(row.number))participantNumbers.set(String(row.participantId),String(row.number));
+  }
+  syncNumberFields();
+  participantNumbersDirty=false;
+}
+function captureParticipantNumbers(snapshot){
+  const rows=[];
+  if(!mayEditNumbers())return rows;
+  for(const person of snapshot.attendees||[]){
+    const participantId=String(person.id),number=participantNumbers.get(participantId);
+    if(number)rows.push({participantId,number});
+  }
+  return rows;
+}
+attendeeList.addEventListener('majalis:participants-rendered',syncNumberFields);
+window.addEventListener('majalis:assistant-new-meeting',()=>loadParticipantNumbers());
+for(const type of ['focusin','input','focusout'])attendeeList.addEventListener(type,event=>{
+  const input=event.target;
+  if(!input.matches('.participant-id-number')||!mayEditNumbers())return;
+  const key=input.closest('.participant-item').dataset.id,prior=participantNumbers.get(key)||'';
+  if(type==='focusin'){input.value=prior;return}
+  if(type==='focusout'){input.value=maskedNumber(prior);return}
+  const value=digitsOnly(input.value);
+  if(input.value!==value)input.value=value;
+  if(value)participantNumbers.set(key,value);else participantNumbers.delete(key);
+  input.setCustomValidity(value&&value.length!==10?'أدخل رقم الهوية من 10 أرقام أو اترك الحقل فارغا.':'');
+  participantNumbersDirty=true;
+});
 const entityLabels=Object.fromEntries(window.MajalisApp.getEntityOptions());
 const statusLabels={preparing:'تحت الإعداد',review:'جاهز للمراجعة',approved:'معتمد',signing:'بانتظار التوقيع',signed:'موقّع ومكتمل'};
 let toastTimer=null;
@@ -2326,24 +2404,31 @@ async function selectOrganization(orgId,{close=true,startNew=false}={}){
 async function saveOrganization(){
   const org=adminState.currentOrganization;if(!org){toast('اختر جهة أو أنشئ جهة أولا.','error');return}
   setAdminStatus('جاري حفظ إعدادات الجهة...');
-  try{const settings=window.MajalisApp.captureOrganizationSettings();const logoData=await compressLogo(settings.entityLogoSrc||'');settings.entityLogoSrc='';const name=(settings.fields.entityName||org.name||'').trim();const type=settings.fields.entityType||org.type;await setDoc(doc(db,'organizations',org.id),{ownerUid:NAIF_UID,name,type,logoData,settings:cleanForFirestore(settings),updatedAt:serverTimestamp()},{merge:true});org.name=name;org.type=type;org.logoData=logoData;org.settings=settings;adminState.dirty=false;setAdminStatus('تم حفظ إعدادات الجهة والمشاركين.','success');toast('تم حفظ إعدادات الجهة.');await loadOrganizations();updateAdminBar()}catch(err){console.error(err);setAdminStatus('تعذر حفظ إعدادات الجهة.','error');toast(err.message||'تعذر الحفظ.','error')}
+  try{const settings=window.MajalisApp.captureOrganizationSettings();const logoData=await compressLogo(settings.entityLogoSrc||'');settings.entityLogoSrc='';const name=(settings.fields.entityName||org.name||'').trim();const type=settings.fields.entityType||org.type;await setDoc(doc(db,'organizations',org.id),{ownerUid:NAIF_UID,name,type,logoData,settings:cleanForFirestore(settings),updatedAt:serverTimestamp()},{merge:true});org.name=name;org.type=type;org.logoData=logoData;org.settings=settings;adminState.dirty=participantNumbersDirty;setAdminStatus(participantNumbersDirty?'حفظت إعدادات الجهة. اضغط «حفظ الاجتماع» لحفظ تغييرات الهويات.':'تم حفظ إعدادات الجهة والمشاركين.',participantNumbersDirty?'dirty':'success');toast('تم حفظ إعدادات الجهة.');await loadOrganizations();updateAdminBar()}catch(err){console.error(err);setAdminStatus('تعذر حفظ إعدادات الجهة.','error');toast(err.message||'تعذر الحفظ.','error')}
 }
 async function saveMeeting(options={}){
   const notify=options?.notify!==false,throwOnError=options?.throwOnError===true,refreshArchive=options?.refreshArchive!==false;
   const org=adminState.currentOrganization;if(!org){toast('اختر جهة أو أنشئ جهة أولا.','error');return}if(adminState.savingMeeting)return;
+  const invalidNumber=attendeeList.querySelector('.participant-id-number:invalid');
+  if(invalidNumber){
+    const message='أدخل رقم الهوية من 10 أرقام أو اترك الحقل فارغا.';
+    window.MajalisApp.showStep(2,true);invalidNumber.focus();invalidNumber.reportValidity();toast(message,'error');
+    if(throwOnError)throw new Error(message);
+    return;
+  }
   adminState.savingMeeting=true;updateAdminBar();setAdminStatus('جاري حفظ الاجتماع وترقيمه في الأرشيف...');
   try{
-    const snapshot=window.MajalisApp.captureSnapshot();snapshot.entityLogoSrc='';const meta=window.MajalisApp.cloudMeetingMetadata();const orgRef=doc(db,'organizations',org.id);let ref,archiveSequence=adminState.currentMeetingArchiveSequence;
+    const snapshot=window.MajalisApp.captureSnapshot(),privateParticipantIds=captureParticipantNumbers(snapshot);snapshot.entityLogoSrc='';const meta=window.MajalisApp.cloudMeetingMetadata();const orgRef=doc(db,'organizations',org.id);let ref,archiveSequence=adminState.currentMeetingArchiveSequence;
     let existing=adminState.currentMeetingId?adminState.meetings.find(m=>m.id===adminState.currentMeetingId):null;
     if(adminState.currentMeetingId){ref=doc(db,'organizations',org.id,'meetings',adminState.currentMeetingId);if(!existing){const existingSnap=await getDoc(ref);if(existingSnap.exists())existing={id:existingSnap.id,...existingSnap.data()}}archiveSequence=archiveSequence||existing?.archiveSequence}
     else ref=doc(collection(db,'organizations',org.id,'meetings'));
-    const buildPayload=(sequence,isNew)=>{const draft={...cleanForFirestore(meta),archiveSequence:sequence},signers=requiredSignersFromMeeting({snapshot}),previousSigned=new Set(Array.isArray(existing?.signatureTracking?.signedKeys)?existing.signatureTracking.signedKeys:[]),signedKeys=signers.filter(s=>previousSigned.has(s.key)).map(s=>s.key),workflowStatus=meta.status==='approved'?(signers.length?(signedKeys.length===signers.length?'signed':'signing'):'approved'):meta.status;const payload={...draft,workflowStatus,signatureRequiredCount:signers.length,signatureSignedCount:signedKeys.length,searchText:buildMeetingSearchText(draft,snapshot),ownerUid:NAIF_UID,organizationId:org.id,snapshot:cleanForFirestore(snapshot),updatedAt:serverTimestamp()};if(existing?.signatureTracking)payload.signatureTracking={...cleanForFirestore(existing.signatureTracking),signedKeys};if(isNew)payload.createdAt=serverTimestamp();return payload};
+    const buildPayload=(sequence,isNew)=>{const draft={...cleanForFirestore(meta),archiveSequence:sequence},signers=requiredSignersFromMeeting({snapshot}),previousSigned=new Set(Array.isArray(existing?.signatureTracking?.signedKeys)?existing.signatureTracking.signedKeys:[]),signedKeys=signers.filter(s=>previousSigned.has(s.key)).map(s=>s.key),workflowStatus=meta.status==='approved'?(signers.length?(signedKeys.length===signers.length?'signed':'signing'):'approved'):meta.status;const payload={...draft,workflowStatus,signatureRequiredCount:signers.length,signatureSignedCount:signedKeys.length,searchText:buildMeetingSearchText(draft,snapshot),ownerUid:NAIF_UID,organizationId:org.id,snapshot:cleanForFirestore(snapshot),updatedAt:serverTimestamp()};if(privateParticipantIds.length||participantNumbersDirty||existing?.privateParticipantIds?.length)payload.privateParticipantIds=privateParticipantIds;if(existing?.signatureTracking)payload.signatureTracking={...cleanForFirestore(existing.signatureTracking),signedKeys};if(isNew)payload.createdAt=serverTimestamp();return payload};
     const needsSequence=!Number(archiveSequence);
     if(needsSequence){
       const localFloor=Math.max(0,...adminState.meetings.map(m=>Number(m.archiveSequence)||0))+1,isNew=!adminState.currentMeetingId;
       await runTransaction(db,async transaction=>{const orgSnap=await transaction.get(orgRef);if(!orgSnap.exists())throw new Error('تعذر العثور على الجهة أثناء حفظ الاجتماع.');const storedNext=Number(orgSnap.data()?.nextArchiveSequence)||1;archiveSequence=Math.max(1,storedNext,localFloor);transaction.set(ref,buildPayload(archiveSequence,isNew),{merge:true});transaction.set(orgRef,{nextArchiveSequence:archiveSequence+1},{merge:true})});
     }else await setDoc(ref,buildPayload(archiveSequence,false),{merge:true});
-    adminState.currentMeetingId=ref.id;adminState.currentMeetingArchiveSequence=archiveSequence;adminState.currentMeetingLabel=`${archiveRecordLabel(archiveSequence)} — ${meta.meetingTitle||meta.meetingTypeLabel||'اجتماع'}`;adminState.dirty=false;setAdminStatus(`تم حفظ ${archiveRecordLabel(archiveSequence)} في الأرشيف السحابي.`,'success');if(notify)toast(`تم حفظ الاجتماع برقم ${archiveRecordLabel(archiveSequence)}.`);updateAdminBar();if(refreshArchive)try{await loadMeetings(org.id)}catch(refreshError){console.error('تعذر تحديث عرض الأرشيف بعد الحفظ:',refreshError)}return {ok:true,meetingId:ref.id,archiveSequence}
+    adminState.currentMeetingId=ref.id;adminState.currentMeetingArchiveSequence=archiveSequence;adminState.currentMeetingLabel=`${archiveRecordLabel(archiveSequence)} — ${meta.meetingTitle||meta.meetingTypeLabel||'اجتماع'}`;participantNumbersDirty=false;adminState.dirty=false;setAdminStatus(`تم حفظ ${archiveRecordLabel(archiveSequence)} في الأرشيف السحابي.`,'success');if(notify)toast(`تم حفظ الاجتماع برقم ${archiveRecordLabel(archiveSequence)}.`);updateAdminBar();if(refreshArchive)try{await loadMeetings(org.id)}catch(refreshError){console.error('تعذر تحديث عرض الأرشيف بعد الحفظ:',refreshError)}return {ok:true,meetingId:ref.id,archiveSequence}
   }catch(err){console.error(err);setAdminStatus('تعذر حفظ الاجتماع. راجع الاتصال وحجم البيانات.','error');if(notify)toast(err.message||'تعذر حفظ الاجتماع.','error');if(throwOnError)throw err;return {ok:false,error:err?.message||'cloud_save_failed'}}
   finally{adminState.savingMeeting=false;updateAdminBar()}
 }
@@ -2361,7 +2446,7 @@ window.MajalisApp.persistAssistantMutation=async metadata=>{
 };
 async function openMeeting(meetingId){
   const org=adminState.currentOrganization;if(!org)return;setAdminStatus('جاري فتح الاجتماع...');
-  try{let meeting=adminState.meetings.find(m=>m.id===meetingId);if(!meeting){const snap=await getDoc(doc(db,'organizations',org.id,'meetings',meetingId));if(!snap.exists())throw new Error('الاجتماع غير موجود.');meeting={id:snap.id,...snap.data()}}window.MajalisApp.applySnapshot(meeting.snapshot||{},{entityLogoSrc:org.logoData||'',step:1});adminState.currentMeetingId=meeting.id;adminState.currentMeetingArchiveSequence=meeting.archiveSequence||null;adminState.currentMeetingLabel=`${archiveRecordLabel(meeting.archiveSequence)} — ${meeting.meetingTitle||meeting.meetingTypeLabel||'اجتماع'}`;adminState.dirty=false;updateAdminBar();setAdminStatus('تم فتح الاجتماع من الأرشيف.','success');modal('adminWorkspaceModal',false);toast('تم فتح الاجتماع المحفوظ.')}catch(err){console.error(err);toast(err.message||'تعذر فتح الاجتماع.','error')}
+  try{let meeting=adminState.meetings.find(m=>m.id===meetingId);if(!meeting){const snap=await getDoc(doc(db,'organizations',org.id,'meetings',meetingId));if(!snap.exists())throw new Error('الاجتماع غير موجود.');meeting={id:snap.id,...snap.data()}}if(adminState.currentOrganization?.id!==org.id||(meeting.organizationId&&meeting.organizationId!==org.id))return;window.MajalisApp.applySnapshot(meeting.snapshot||{},{entityLogoSrc:org.logoData||'',step:1});loadParticipantNumbers(meeting.privateParticipantIds);adminState.currentMeetingId=meeting.id;adminState.currentMeetingArchiveSequence=meeting.archiveSequence||null;adminState.currentMeetingLabel=`${archiveRecordLabel(meeting.archiveSequence)} — ${meeting.meetingTitle||meeting.meetingTypeLabel||'اجتماع'}`;adminState.dirty=false;updateAdminBar();setAdminStatus('تم فتح الاجتماع من الأرشيف.','success');modal('adminWorkspaceModal',false);toast('تم فتح الاجتماع المحفوظ.')}catch(err){console.error(err);toast(err.message||'تعذر فتح الاجتماع.','error')}
 }
 async function copyMeeting(meetingId){
   const org=adminState.currentOrganization;if(!org)return;const meeting=adminState.meetings.find(m=>m.id===meetingId);if(!meeting)return;
@@ -2404,7 +2489,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!A('signatureTra
 renderOrganizationOptions();A('adminEmail').value=localStorage.getItem('majalis_admin_email')||'';updateAdminBar();
 onAuthStateChanged(auth,async user=>{
   if(user&&user.uid!==NAIF_UID){await signOut(auth);toast('الحساب المسجل غير مصرح له.','error');return}
-  adminState.user=user||null;adminState.currentOrganization=null;adminState.currentMeetingId=null;adminState.currentMeetingArchiveSequence=null;adminState.currentMeetingLabel='';adminState.signatureMeetingId=null;adminState.dirty=false;updateAdminBar();
+  adminState.user=user||null;adminState.currentOrganization=null;adminState.currentMeetingId=null;adminState.currentMeetingArchiveSequence=null;adminState.currentMeetingLabel='';adminState.signatureMeetingId=null;adminState.dirty=false;loadParticipantNumbers();updateAdminBar();
   if(user){setAdminStatus('متصل بقاعدة البيانات.','success');try{await loadOrganizations()}catch(err){console.error(err);setAdminStatus('تعذر تحميل الجهات. راجع الاتصال وقواعد Firestore.','error');toast('تعذر تحميل الجهات.','error')}}else{adminState.organizations=[];adminState.meetings=[];renderOrganizations();renderMeetings()}
 });
 </script>
