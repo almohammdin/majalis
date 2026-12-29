@@ -31,9 +31,7 @@
 <meta name="msapplication-TileImage" content="./majalis-favicon-192.png?v=20260719-3">
 <link rel="preload" as="image" href="./majalis-logo.svg?v=20260720-3" fetchpriority="high">
 <link rel="preload" as="image" href="https://almohammdin.github.io/services/assets/hatta/logo.webp">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
 <script src="./majalis-version.js?v=1.15.8"></script>
 <link rel="stylesheet" href="./majalis-assistant.css?v=1.15.8">
 <style>
@@ -1550,6 +1548,17 @@ function renderDocuments(){ if(!$('docInvitation'))return; syncMinutesApprovalMo
 }
 function activeDocument(){return document.querySelector('.document.active:not([hidden])')||$('docInvitation')}
 function extractPrintSections(docEl){
+ // Preserve the rendered decision card's typography before moving it to the print document.
+ if(docEl.id==='docDecisionCard'){
+  const copy=docEl.cloneNode(true),nodes=copy.querySelectorAll('*');
+  const props=['font-family','font-weight','font-size','font-style','font-feature-settings','font-synthesis','line-height','letter-spacing','font-variant-numeric'];
+  docEl.querySelectorAll('*').forEach((el,i)=>{
+   if(!el.closest('.doc-head,.doc-title,.doc-footer,.decision-statement,.doc-body'))return;
+   const style=getComputedStyle(el);
+   for(const prop of props)nodes[i].style.setProperty(prop,style.getPropertyValue(prop),'important');
+  });
+  docEl=copy;
+ }
  const headEl=docEl.querySelector('.doc-head'),titleEl=docEl.querySelector('.doc-title'),bodyEl=docEl.querySelector('.doc-body'),footerEl=docEl.querySelector('.doc-footer');
  const headerHtml=(headEl?headEl.outerHTML:'')+(titleEl?titleEl.outerHTML:'');
  const footerHtml=footerEl?footerEl.outerHTML:'';
@@ -1652,7 +1661,7 @@ function paginateIntoPages(doc,targetDoc){
 }
 function printStylesheet(){
  return `@page{size:A4 portrait;margin:0}
-*{box-sizing:border-box}html,body{margin:0;padding:0;background:#fff}body,body *{font-family:'Thmanyah Sans',Tahoma,Arial,sans-serif!important}body{color:#17233c;direction:rtl;font-feature-settings:"salt" 0}h1,h2{font-feature-settings:"salt" 1}h3{font-feature-settings:"salt" 1}.doc-footer-meta{font-family:"El Messiri",sans-serif!important}
+*{box-sizing:border-box}html,body{margin:0;padding:0;background:#fff}body,body *{font-family:'Thmanyah Sans',Tahoma,sans-serif;font-synthesis:none}h2,h3{font-weight:500}.doc-footer-version,.doc-footer-meta a{font-family:'El Messiri',sans-serif}body{color:#17233c;direction:rtl;font-feature-settings:"salt" 0}h1,h2{font-feature-settings:"salt" 1}h3{font-feature-settings:"salt" 1}.doc-footer-meta{font-family:"El Messiri",sans-serif!important}
 #printArea{width:100%}
 .print-page{width:210mm;height:297mm;padding:12mm 12mm 15mm;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;background:#fff;break-after:page;page-break-after:always;position:relative}
 .print-page:last-of-type{break-after:auto;page-break-after:auto}
@@ -1777,17 +1786,7 @@ function printDocuments(mode){
  const printWin=window.open('','_blank','width=900,height=1000');
  if(!printWin){alert('يبدو أن المتصفح منع فتح نافذة الطباعة. يرجى السماح بالنوافذ المنبثقة لهذا الموقع ثم المحاولة مجددًا.');return;}
  printWin.document.open();
- printWin.document.write(`<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="UTF-8"><base href="${location.href}"><title>${printTitle}</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet"><style>/* Hatta 2.0 · 25-10-2026. Font URLs point to the canonical guide. */
-@font-face{font-family:"El Messiri";font-style:normal;font-weight:400;font-display:swap;src:url("https://almohammdin.github.io/hatta-brand-guide/assets/fonts/el-messiri-400.woff2") format("woff2")}
-@font-face{font-family:"El Messiri";font-style:normal;font-weight:600;font-display:swap;src:url("https://almohammdin.github.io/hatta-brand-guide/assets/fonts/el-messiri-600.woff2") format("woff2")}
-@font-face{font-family:"El Messiri";font-style:normal;font-weight:700;font-display:swap;src:url("https://almohammdin.github.io/hatta-brand-guide/assets/fonts/el-messiri-700.woff2") format("woff2")}
-@font-face{font-family:"Thmanyah Serif Display";font-style:normal;font-weight:400;font-display:swap;src:url("https://almohammdin.github.io/hatta-brand-guide/assets/fonts/thmanyah-serif-display-400.woff2") format("woff2")}
-@font-face{font-family:"Thmanyah Serif Display";font-style:normal;font-weight:700;font-display:swap;src:url("https://almohammdin.github.io/hatta-brand-guide/assets/fonts/thmanyah-serif-display-700.woff2") format("woff2")}
-@font-face{font-family:"Thmanyah Serif Display";font-style:normal;font-weight:900;font-display:swap;src:url("https://almohammdin.github.io/hatta-brand-guide/assets/fonts/thmanyah-serif-display-900.woff2") format("woff2")}
-@font-face{font-family:"Thmanyah Sans";font-style:normal;font-weight:400;font-display:swap;src:url("https://almohammdin.github.io/hatta-brand-guide/assets/fonts/thmanyah-sans-400.woff2") format("woff2")}
-@font-face{font-family:"Thmanyah Sans";font-style:normal;font-weight:500 600;font-display:swap;src:url("https://almohammdin.github.io/hatta-brand-guide/assets/fonts/thmanyah-sans-500-600.woff2") format("woff2")}
-@font-face{font-family:"Thmanyah Sans";font-style:normal;font-weight:700 900;font-display:swap;src:url("https://almohammdin.github.io/hatta-brand-guide/assets/fonts/thmanyah-sans-700-900.woff2") format("woff2")}
-${printStylesheet()}</style></head><body><div id="printArea"></div></body></html>`);
+ printWin.document.write(`<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="UTF-8"><base href="${location.href}"><title>${printTitle}</title><style>${printStylesheet()}</style></head><body><div id="printArea"></div></body></html>`);
  printWin.document.close();
 
  // حالة محلية لكل محاولة طباعة؛ لا تؤثر في أي محاولة لاحقة داخل الجلسة نفسها.
@@ -1796,23 +1795,49 @@ ${printStylesheet()}</style></head><body><div id="printArea"></div></body></html
 
  const waitForPrintFont=async()=>{
   const fonts=printWin.document.fonts;
-  if(!fonts)throw new Error('المتصفح لا يدعم التحقق من خط الطباعة. استخدم متصفح Chrome أو Edge لتثبيت خط IBM Plex Sans Arabic.');
-  const probe='مجالس 0123456789';
-  const timeout=new Promise((_,reject)=>setTimeout(()=>reject(new Error('تعذر تحميل خط IBM Plex Sans Arabic. تحقق من الاتصال ثم أعد التصدير؛ تم إيقاف الطباعة لمنع استبدال الخط.')),8000));
-  const loadFont=async()=>{
-   try{await fonts.ready}catch{}
-   const regularFaces=await fonts.load('400 12px "IBM Plex Sans Arabic"',probe);
-   const boldFaces=await fonts.load('700 12px "IBM Plex Sans Arabic"',probe);
-   if(!regularFaces.length||!boldFaces.length||!fonts.check('400 12px "IBM Plex Sans Arabic"',probe)||!fonts.check('700 12px "IBM Plex Sans Arabic"',probe)){
-    throw new Error('تعذر تحميل خط IBM Plex Sans Arabic. تحقق من الاتصال ثم أعد التصدير؛ تم إيقاف الطباعة لمنع استبدال الخط.');
-   }
-  };
-  await Promise.race([loadFont(),timeout]);
+  const message='تعذر تحميل خطوط المعاينة. تحقق من الاتصال ثم أعد التصدير.';
+  if(!fonts)throw new Error(message);
+  // Resolve the brand fonts in the main page; the print window need not fetch its own copies.
+  const required=[
+   ['Thmanyah Sans','400','thmanyah-sans-400'],
+   ['Thmanyah Sans','500 600','thmanyah-sans-500-600'],
+   ['Thmanyah Sans','700 900','thmanyah-sans-700-900'],
+   ['El Messiri','400','el-messiri-400'],
+   ['El Messiri','600','el-messiri-600'],
+   ['El Messiri','700','el-messiri-700']
+  ];
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),15000);
+  try{
+   await Promise.all(required.map(async ([family,weight,file])=>{
+    const response=await fetch('https://almohammdin.github.io/hatta-brand-guide/assets/fonts/'+file+'.woff2',{signal:controller.signal});
+    if(!response.ok)throw new Error(message);
+    const face=new printWin.FontFace(family,await response.arrayBuffer(),{weight});
+    await face.load();
+    fonts.add(face);
+    if(!fonts.has(face)||face.status!=='loaded')throw new Error(message);
+   }));
+   await fonts.ready;
+  }catch{throw new Error(message)}finally{clearTimeout(timer)}
  };
 
- const doPrint=()=>{
+ const doPrint=async()=>{
+  // Keep the footer logo available even if the blank print window cannot load relative URLs.
+  try{
+   const src=new URL(MAJALIS_LOGO,document.baseURI);
+   const res=await fetch(src,{signal:AbortSignal.timeout(3000)});
+   if(res.ok){
+    const data='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(await res.text());
+    for(const doc of docsData)doc.footerHtml=doc.footerHtml.replace('src="'+MAJALIS_LOGO+'"','src="'+data+'"');
+   }
+  }catch{/* The original image URL remains available. */}
   const pagesHtml=docsData.map(d=>paginateIntoPages(d,printWin.document)).join('');
   printWin.document.getElementById('printArea').innerHTML=pagesHtml;
+  await printWin.document.fonts.ready;
+  await Promise.race([
+   Promise.all(Array.from(printWin.document.images,img=>img.decode().catch(()=>{}))),
+   new Promise(resolve=>setTimeout(resolve,3500))
+  ]);
   printWin.focus();
   printWin.print();
  };
@@ -1826,7 +1851,7 @@ ${printStylesheet()}</style></head><body><div id="printArea"></div></body></html
    if(printState!=='running')return;
    await new Promise(resolve=>setTimeout(resolve,80));
    if(printState!=='running')return;
-   doPrint();
+   await doPrint();
    printState='done';
   }catch(err){
    if(printState!=='running')return;

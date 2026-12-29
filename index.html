@@ -19,7 +19,7 @@ html,body{margin:0;min-height:100%;background:#fbfaf7;font-family:Tahoma,Arial,s
 <div class="boot" id="boot"><div><strong>مجالس</strong><span>جاري تحميل المنصة...</span></div></div>
 <script>
 (async()=>{
-  const VERSION='1.15.22';
+  const VERSION='1.15.23';
   const DRAFT_KEY='majalis_tool_draft_v1_9_6';
   const TEST_MARKER='majalis_riada_test_draft_v11512_seeded';
   try{
@@ -41,7 +41,7 @@ html,body{margin:0;min-height:100%;background:#fbfaf7;font-family:Tahoma,Arial,s
     const response=await fetch(`./majalis-app-v1159.html?v=${VERSION}`,{cache:'no-store'});
     if(!response.ok)throw new Error(`HTTP ${response.status}`);
     let html=await response.text();
-    html=html.replace(/([?&]v=)1\.15\.(?:7|8|9|10|11|12|13|14|15|16|17|18|19|20|21)(?=["'&<])/g,`$1${VERSION}`);
+    html=html.replace(/([?&]v=)1\.15\.(?:7|8|9|10|11|12|13|14|15|16|17|18|19|20|21|22)(?=["'&<])/g,`$1${VERSION}`);
     document.open();document.write(html);document.close();
   }catch(error){
     console.error('Majalis bootstrap failed:',error);
