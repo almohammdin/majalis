@@ -37,6 +37,20 @@ assert.equal(addressFor({name:'مثال',role:'المديرة التنفيذية
 assert.equal(addressFor({name:'مثال',role:'مدير شركة مساهمة'}),'المكرم مثال');
 assert.equal(addressFor({name:'مثال',role:'شركة مساهمة'}),'السادة مثال');
 assert.equal(addressFor({name:'مثال'}),'عناية مثال');
+const doctorTitles=['الدكتور','الدكتورة'];
+const availableTitles=vm.runInContext('invitationTitles',context);
+context.attendees=doctorTitles.map((title,i)=>({id:i+4,name:'مثال '+(i+1),role:i?'شريكة':'شريك',invitationTitle:title}));
+const doctors=context.invitationRecipients();
+const expectedDoctors=['الدكتور مثال 1','الدكتورة مثال 2'];
+for(const [i,title] of doctorTitles.entries()){
+  assert.ok(availableTitles.includes(title));
+  assert.equal(doctors[i].address,expectedDoctors[i]);
+  assert.ok(context.invitationAddress(doctors[i].address).includes(expectedDoctors[i]));
+  assert.equal(addressFor({name:title+' / مثال',role:'شريك'}),title+' مثال');
+  assert.equal(addressFor({name:title+' مثال',invitationTitle:title}),title+' مثال');
+  assert.equal(addressFor({name:title+' مثال',invitationTitle:'السيد'}),'السيد مثال');
+  assert.equal(addressFor({name:'السيدة، مثال',invitationTitle:title}),title+' مثال');
+}
 assert.ok(!context.invitationAddress('المكرمة مثال').includes('إلى'));
 assert.ok(context.invitationAddress('<test>').includes('&lt;test&gt;'));
 const address={textContent:'معاينة'};
@@ -61,5 +75,8 @@ context.invitePreview.options.shift();
 assert.deepEqual([...context.preparePrintDocuments('current')],['المكرمة ثانية']);
 context.invitePreview.options=[];
 assert.equal(context.preparePrintDocuments('current').length,0);
+context.invitePreview.options=doctors.map(p=>({textContent:p.name,dataset:{address:p.address}}));
+assert.deepEqual([...context.preparePrintDocuments('current')],expectedDoctors);
+assert.deepEqual([...context.preparePrintDocuments('all')],[...expectedDoctors,agenda]);
 assert.equal(address.textContent,'معاينة');
 console.log('Invitation recipients, print groups and combined agenda purpose passed.');

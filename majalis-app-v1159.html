@@ -1642,7 +1642,8 @@ function resetInvitationOutput(){
  inviteTitle.replaceChildren();
  inviteList.replaceChildren();
 }
-const invitationTitles=['المكرم','المكرمة','السيد','السيدة','السادة'];
+const invitationTitles=['المكرم','المكرمة','السيد','السيدة','الدكتور','الدكتورة','السادة'];
+const invitationTitlePrefix=new RegExp('^('+invitationTitles.join('|')+')(?:\\s*[/،:]\\s*|\\s+)');
 function invitationPersonKey(person,index){return String(person.id??'row-'+index)}
 function suggestedInvitationTitle(role){
  // Only use explicit forms of address or roles, never infer gender from a given name or ID.
@@ -1657,7 +1658,7 @@ function suggestedInvitationTitle(role){
 function invitationRecipients(){
  return attendees.map((p,i)=>{
   const name=String(p.name||'').trim();
-  const prefix=name.match(/^(المكرمة|المكرم|السيدة|السيد|السادة)(?:\s*[/،:]\s*|\s+)/);
+  const prefix=name.match(invitationTitlePrefix);
   const automatic=prefix?.[1]||suggestedInvitationTitle(p.role);
   const override=invitationTitles.includes(p.invitationTitle)?p.invitationTitle:'';
   const address=(override||automatic)+' '+(prefix?name.slice(prefix[0].length):name);
