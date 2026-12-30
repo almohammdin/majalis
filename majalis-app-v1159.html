@@ -234,6 +234,9 @@
 .invite-output button:disabled{opacity:.5;cursor:not-allowed}
 .invite-output-choices{margin-top:10px}
 .invite-output-choices .control{min-width:0;flex:1 1 180px;min-height:40px;padding:6px 10px}
+.invite-output-choices .invite-title{display:flex;gap:7px;align-items:center;flex:0 1 auto}
+.invite-title span{white-space:nowrap}
+.invite-output-choices .invite-title .control{width:155px;flex:auto;font-size:13px}
 .invite-output details{margin-top:9px;border-top:1px solid var(--line);padding-top:8px}
 .invite-output summary{cursor:pointer;font-weight:600}
 .invite-output small{display:block;color:var(--muted);margin-top:5px;font-size:12px}
@@ -246,6 +249,7 @@
  .invite-output-modes button{font-size:12px;padding:5px 2px;min-height:44px;line-height:1.45}
  .invite-output-choices{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
  .invite-output-choices .control{width:100%}
+ .invite-output-choices .invite-title .control{width:auto;flex:1}
 }
 @media print{#invitationOutput{display:none!important}}
 </style>
@@ -995,7 +999,10 @@ window.addEventListener('load',()=>requestAnimationFrame(()=>window.scrollTo({to
             <small data-invite-empty hidden>أضف أسماء في سجل المشاركين لإصدار دعوات بالاسم.</small>
             <div class="invite-output-choices" hidden>
               <span>معاينة باسم</span>
-              <select class="control" aria-label="معاينة الدعوة باسم"></select>
+              <select class="control" data-invite-preview aria-label="معاينة الدعوة باسم"></select>
+              <label class="invite-title"><span>لقب المخاطبة</span>
+                <select class="control" data-invite-title aria-label="لقب المخاطبة"></select>
+              </label>
               <button type="button" class="btn primary" data-invite-export>تصدير الدعوة PDF</button>
             </div>
             <details hidden>
@@ -1621,7 +1628,8 @@ function renderDocuments(){ if(!$('docInvitation'))return; syncMinutesApprovalMo
 // Recipient choices belong to the current preview only. The meeting and organization
 // snapshots are collected from fields with IDs, so neither selector nor checkboxes have IDs.
 const inviteOutput=$('invitationOutput');
-const invitePreview=inviteOutput.querySelector('select');
+const invitePreview=inviteOutput.querySelector('[data-invite-preview]');
+const inviteTitle=inviteOutput.querySelector('[data-invite-title]');
 const inviteList=inviteOutput.querySelector('.invite-output-list');
 const inviteAll=inviteOutput.querySelector('[data-invite-all]');
 const inviteExport=inviteOutput.querySelector('[data-invite-export]');
@@ -1631,11 +1639,30 @@ function resetInvitationOutput(){
  inviteOutput.querySelector('details').open=false;
  inviteRosterKey='';
  invitePreview.replaceChildren();
+ inviteTitle.replaceChildren();
  inviteList.replaceChildren();
 }
+const invitationTitles=['المكرم','المكرمة','السيد','السيدة','السادة'];
+function invitationPersonKey(person,index){return String(person.id??'row-'+index)}
+function suggestedInvitationTitle(role){
+ // Only use explicit forms of address or roles, never infer gender from a given name or ID.
+ const words=String(role||'').replace(/[\u064B-\u065F\u0640]/g,'').split(/[^\u0621-\u063A\u0641-\u064A]+/).map(word=>word.replace(/^ال/,''));
+ for(const word of words){
+  if(['شركة','مؤسسة','جمعية','جهة'].includes(word))return 'السادة';
+  if(['شريكة','شريكه','مساهمة','عضوة','مديرة','رئيسة','أمينة','ممثلة','وكيلة','مالكة','مشاركة','ضيفة','مستشارة','أستاذة','دكتورة','مهندسة'].includes(word))return 'المكرمة';
+  if(['شريك','مساهم','عضو','مدير','رئيس','أمين','ممثل','وكيل','مالك','مشارك','ضيف','مستشار','أستاذ','دكتور','مهندس'].includes(word))return 'المكرم';
+ }
+ return 'عناية';
+}
 function invitationRecipients(){
- // Use the public names on the roster, independently of attendance or voting rights.
- return attendees.map((p,i)=>({key:String(p.id??'row-'+i),name:String(p.name||'').trim()})).filter(p=>p.name);
+ return attendees.map((p,i)=>{
+  const name=String(p.name||'').trim();
+  const prefix=name.match(/^(المكرمة|المكرم|السيدة|السيد|السادة)(?:\s*[/،:]\s*|\s+)/);
+  const automatic=prefix?.[1]||suggestedInvitationTitle(p.role);
+  const override=invitationTitles.includes(p.invitationTitle)?p.invitationTitle:'';
+  const address=(override||automatic)+' '+(prefix?name.slice(prefix[0].length):name);
+  return {key:invitationPersonKey(p,i),name,automatic,override,address};
+ }).filter(p=>p.name);
 }
 function syncInvitationOutput(){
  const people=invitationRecipients(),rosterKey=JSON.stringify(people);
@@ -1660,7 +1687,7 @@ function syncInvitationOutput(){
   inviteList.replaceChildren(...people.map(person=>{
    const label=document.createElement('label'),input=document.createElement('input');
    input.type='checkbox';input.value=person.key;input.checked=!excluded.has(person.key);
-   label.append(input,person.name);
+   label.append(input,person.address);
    return label;
   }));
   inviteRosterKey=rosterKey;
@@ -1671,16 +1698,24 @@ function syncInvitationOutput(){
  inviteAll.checked=count===people.length;
  inviteAll.indeterminate=count>0&&count<people.length;
  const previous=invitePreview.value;
- invitePreview.replaceChildren(...selected.map(p=>new Option(p.name,p.key)));
+ invitePreview.replaceChildren(...selected.map(p=>{
+  const option=new Option(p.name,p.key);
+  option.dataset.address=p.address;
+  return option;
+ }));
  if(selected.some(p=>p.key===previous))invitePreview.value=previous;
+ const person=selected[invitePreview.selectedIndex];
+ inviteTitle.disabled=!person;
+ inviteTitle.replaceChildren(new Option(person?'تلقائي ('+person.automatic+')':'تلقائي',''),...invitationTitles.map(title=>new Option(title,title)));
+ inviteTitle.value=person?.override||'';
  invitePreview.disabled=inviteExport.disabled=!count;
  inviteExport.textContent=batch?'تصدير الدعوات ('+count+') PDF':'تصدير الدعوة PDF';
  details.querySelector('summary').textContent='تحديد المستلمين ('+count+' من '+people.length+')';
  note.textContent=count?'المعاينة للاسم المختار. تبدأ دعوة كل مستلم محدد في صفحة مستقلة ضمن ملف PDF.':'حدد مستلما على الأقل للمعاينة والتصدير.';
- return invitePreview.options[invitePreview.selectedIndex]?.textContent||'';
+ return person?.address||'';
 }
-function invitationAddress(name){
- return name?'<p class="invitation-address">إلى <strong><bdi>'+esc(name)+'</bdi></strong></p>':'<p class="invitation-address">اختر مستلما للمعاينة</p>';
+function invitationAddress(address){
+ return address?'<p class="invitation-address"><strong><bdi>'+esc(address)+'</bdi></strong></p>':'<p class="invitation-address">اختر مستلما للمعاينة</p>';
 }
 inviteOutput.addEventListener('click',e=>{
  const button=e.target.closest('[data-invite-mode]');
@@ -1690,6 +1725,16 @@ inviteOutput.addEventListener('click',e=>{
 // A change of addressee should not flag the saved meeting as modified.
 inviteOutput.addEventListener('input',e=>e.stopPropagation());
 inviteOutput.addEventListener('change',e=>{
+ // The title belongs to the participant. Only this change should trigger meeting autosave.
+ if(e.target===inviteTitle){
+  const person=attendees.find((p,i)=>invitationPersonKey(p,i)===invitePreview.value);
+  if(person){
+   if(invitationTitles.includes(inviteTitle.value))person.invitationTitle=inviteTitle.value;
+   else delete person.invitationTitle;
+   renderDocuments();
+  }
+  return;
+ }
  e.stopPropagation();
  if(e.target===inviteAll)inviteList.querySelectorAll('input').forEach(input=>input.checked=inviteAll.checked);
  renderDocuments();
@@ -1933,7 +1978,7 @@ function preparePrintDocuments(mode){
   if(!batch||doc!==$('docInvitation'))return [extractPrintSections(doc)];
   const copy=doc.cloneNode(true),address=copy.querySelector('.invitation-address bdi');
   return Array.from(invitePreview.options,option=>{
-   address.textContent=option.textContent;
+   address.textContent=option.dataset.address;
    return extractPrintSections(copy);
   });
  });

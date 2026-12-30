@@ -8,15 +8,15 @@ function source(start,end){
   return html.slice(i,j);
 }
 const context=vm.createContext({
-  attendees:[{id:1,name:'  أول  ',attendance:'absent'},{id:2,name:'  '},{id:3,name:'ثان',countsQuorum:false}],
+  attendees:[{id:1,name:'  أول  ',role:'شريك',attendance:'absent'},{id:2,name:'  '},{id:3,name:'ثانية',role:'شريكة',countsQuorum:false}],
   numericFieldValue:x=>x??'',
   normalizeParticipantVoteMap:x=>x||{}
 });
 vm.runInContext([
   source('const esc=value','\n'),
   source('const agendaPurposes=', 'function participantVotingWeight'),
-  source('function invitationRecipients()', 'function syncInvitationOutput()'),
-  source('function invitationAddress(name)',"inviteOutput.addEventListener('click'"),
+  source('const invitationTitles=', 'function syncInvitationOutput()'),
+  source('function invitationAddress(address)',"inviteOutput.addEventListener('click'"),
   source('function preparePrintDocuments(mode)', 'function printDocuments(mode)')
 ].join('\n'),context);
 
@@ -29,7 +29,15 @@ for(const label of ['مناقشة','إحاطة','اعتماد','تصويت',purp
   assert.equal(context.normalizeAgendaItem({...item,includeInBallot:false,ballotPreferenceSet:true}).includeInBallot,false);
 }
 const recipients=JSON.parse(JSON.stringify(context.invitationRecipients()));
-assert.deepEqual(recipients,[{key:'1',name:'أول'},{key:'3',name:'ثان'}]);
+assert.deepEqual(recipients.map(p=>[p.key,p.address]),[['1','المكرم أول'],['3','المكرمة ثانية']]);
+const addressFor=person=>{context.attendees=[person];return context.invitationRecipients()[0].address};
+assert.equal(addressFor({name:'مثال',role:'شريك',invitationTitle:'السيدة'}),'السيدة مثال');
+assert.equal(addressFor({name:'السيد / مثال',role:'شريك'}),'السيد مثال');
+assert.equal(addressFor({name:'مثال',role:'المديرة التنفيذية'}),'المكرمة مثال');
+assert.equal(addressFor({name:'مثال',role:'مدير شركة مساهمة'}),'المكرم مثال');
+assert.equal(addressFor({name:'مثال',role:'شركة مساهمة'}),'السادة مثال');
+assert.equal(addressFor({name:'مثال'}),'عناية مثال');
+assert.ok(!context.invitationAddress('المكرمة مثال').includes('إلى'));
 assert.ok(context.invitationAddress('<test>').includes('&lt;test&gt;'));
 const address={textContent:'معاينة'};
 const invitation={cloneNode:()=>{const target={...address};return {querySelector:()=>target,target}}};
@@ -39,7 +47,7 @@ Object.assign(context,{
   document:{querySelectorAll:()=>[invitation,agenda]},
   activeDocument:()=>invitation,
   inviteOutput:{dataset:{mode:'general'}},
-  invitePreview:{options:recipients.map(p=>({textContent:p.name}))},
+  invitePreview:{options:recipients.map(p=>({textContent:p.name,dataset:{address:p.address}}))},
   extractPrintSections:doc=>doc.target?.textContent??doc
 });
 for(const mode of ['general','single']){
@@ -47,10 +55,10 @@ for(const mode of ['general','single']){
   assert.equal(context.preparePrintDocuments('current')[0],invitation);
 }
 context.inviteOutput.dataset.mode='batch';
-assert.deepEqual([...context.preparePrintDocuments('current')],['أول','ثان']);
-assert.deepEqual([...context.preparePrintDocuments('all')],['أول','ثان',agenda]);
+assert.deepEqual([...context.preparePrintDocuments('current')],['المكرم أول','المكرمة ثانية']);
+assert.deepEqual([...context.preparePrintDocuments('all')],['المكرم أول','المكرمة ثانية',agenda]);
 context.invitePreview.options.shift();
-assert.deepEqual([...context.preparePrintDocuments('current')],['ثان']);
+assert.deepEqual([...context.preparePrintDocuments('current')],['المكرمة ثانية']);
 context.invitePreview.options=[];
 assert.equal(context.preparePrintDocuments('current').length,0);
 assert.equal(address.textContent,'معاينة');
