@@ -224,6 +224,30 @@
 .invite-signature .signature-row{display:flex;align-items:flex-end;gap:10px;margin-top:14px;max-width:260px}
 .invite-signature .signature-label{font-size:12px;color:var(--muted);white-space:nowrap}
 .invite-signature .signature-row .sign-pad{flex:1}
+.invite-output{display:none;width:min(100%,800px);margin:0 auto 14px;background:#fff;padding:12px 14px;border:1px solid var(--line);border-radius:14px;font-size:13px;color:var(--navy)}
+.doc-stage:has(#docInvitation.active) .invite-output{display:block}
+.invite-output [hidden]{display:none!important}
+.invite-output-row,.invite-output-modes,.invite-output-choices{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.invite-output-modes{gap:3px;padding:3px;background:var(--soft);border:1px solid var(--line);border-radius:11px}
+.invite-output-modes button{background:transparent;border:none;padding:6px 13px;color:var(--muted);font-weight:600;border-radius:8px;min-height:36px;font-size:13px}
+.invite-output-modes button[aria-pressed="true"]{background:var(--navy);color:white}
+.invite-output button:disabled{opacity:.5;cursor:not-allowed}
+.invite-output-choices{margin-top:10px}
+.invite-output-choices .control{min-width:0;flex:1 1 180px;min-height:40px;padding:6px 10px}
+.invite-output details{margin-top:9px;border-top:1px solid var(--line);padding-top:8px}
+.invite-output summary{cursor:pointer;font-weight:600}
+.invite-output small{display:block;color:var(--muted);margin-top:5px;font-size:12px}
+.invite-output-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:5px;max-height:240px;overflow:auto}
+.invite-output details label{display:flex;align-items:center;gap:7px;padding:5px;overflow-wrap:anywhere}
+.invite-output details input{flex:none;width:17px;height:17px;accent-color:var(--navy)}
+@media(max-width:680px){
+ .invite-output{padding:10px}
+ .invite-output-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+ .invite-output-modes button{font-size:12px;padding:5px 2px;min-height:44px;line-height:1.45}
+ .invite-output-choices{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+ .invite-output-choices .control{width:100%}
+}
+@media print{#invitationOutput{display:none!important}}
 </style>
 
 <style id="optional-documents-v170">
@@ -390,7 +414,7 @@
 .management-empty{border:1px dashed #C5CED8;border-radius:12px;background:#FAFBFC;color:var(--muted);padding:20px;text-align:center;font-size:11px}
 .status-chip.neutral{background:#E7EBF0;color:#526072}.admin-card-date{direction:rtl;unicode-bidi:isolate;font-family:Arial,Tahoma,sans-serif;font-variant-numeric:tabular-nums}
 @media(max-width:960px){.top-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.top-tab{justify-content:space-between;padding-inline:12px}.top-tab .tab-label{text-align:right}.management-tab{grid-column:auto}}
-@media(max-width:760px){.meeting-context-card{align-items:flex-start}.meeting-context-state{display:none}.top-tabs{grid-template-columns:1fr}.top-tab{justify-content:space-between;padding-inline:12px}.invite-sender-grid,.invite-sender-manual,.approval-date-fields,.due-date-row{grid-template-columns:1fr}.management-agenda-head{flex-direction:column}.management-agenda-title{grid-template-columns:1fr}.management-agenda-title .vote-state-chip{justify-self:start;margin-right:38px}.agenda-prep-card{grid-template-columns:34px minmax(0,1fr) auto;align-items:end}.agenda-prep-card .agenda-index{grid-column:1;grid-row:1}.agenda-prep-card .agenda-title-field{grid-column:2;grid-row:1}.agenda-prep-card .agenda-purpose-field{grid-column:2;grid-row:2}.agenda-prep-card .agenda-ballot-option{grid-column:2;grid-row:3}.agenda-prep-card .item-actions{grid-column:3;grid-row:1;align-self:end}.agenda-prep-card .item-actions .icon-btn{width:34px;flex-basis:34px}.agenda-attachments-head{align-items:stretch;flex-direction:column}.agenda-attachments-head .btn{width:100%}.agenda-attachment-row{grid-template-columns:30px minmax(0,1fr) auto}.agenda-attachment-actions [data-attachment-up],.agenda-attachment-actions [data-attachment-down]{display:none}.participant-vote-details>summary{align-items:flex-start}.participant-vote-progress{margin-top:2px}.participant-vote-table{min-width:480px}.participant-vote-totals{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.meeting-context-card{align-items:flex-start}.meeting-context-state{display:none}.top-tabs{grid-template-columns:1fr}.top-tab{justify-content:space-between;padding-inline:12px}.invite-sender-grid,.invite-sender-manual,.approval-date-fields,.due-date-row{grid-template-columns:1fr}.management-agenda-head{flex-direction:column}.management-agenda-title{grid-template-columns:1fr}.management-agenda-title .vote-state-chip{justify-self:start;margin-right:38px}.agenda-prep-card{grid-template-columns:34px minmax(0,1fr) auto;align-items:end}.agenda-prep-card .agenda-index{grid-column:1;grid-row:1}.agenda-prep-card .agenda-title-field{grid-column:2;grid-row:1}.agenda-prep-card .agenda-purpose-field{grid-column:2/-1;grid-row:2}.agenda-prep-card .agenda-ballot-option{grid-column:2;grid-row:3}.agenda-prep-card .item-actions{grid-column:3;grid-row:1;align-self:end}.agenda-prep-card .item-actions .icon-btn{width:34px;flex-basis:34px}.agenda-attachments-head{align-items:stretch;flex-direction:column}.agenda-attachments-head .btn{width:100%}.agenda-attachment-row{grid-template-columns:30px minmax(0,1fr) auto}.agenda-attachment-actions [data-attachment-up],.agenda-attachment-actions [data-attachment-down]{display:none}.participant-vote-details>summary{align-items:flex-start}.participant-vote-progress{margin-top:2px}.participant-vote-table{min-width:480px}.participant-vote-totals{grid-template-columns:1fr 1fr}}
 </style>
 
 <style id="majalis-v196-document-engine">
@@ -959,6 +983,28 @@ window.addEventListener('load',()=>requestAnimationFrame(()=>window.scrollTo({to
           <button class="doc-tab disabled" data-doc="tally" data-optional-doc="true" disabled aria-disabled="true"><span class="doc-tab-icon"><svg viewBox="0 0 24 24"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path><path d="M8 3v4"></path><path d="M13 10v4"></path><path d="M17 17v4"></path></svg></span><span class="doc-tab-copy"><strong>محضر فرز الأصوات</strong><small>نتائج البنود بالأعداد</small></span></button>
         </div>
         <div class="doc-stage">
+          <section class="invite-output" id="invitationOutput" data-mode="general" aria-label="تخصيص الدعوة">
+            <div class="invite-output-row">
+              <strong>صيغة الدعوة</strong>
+              <div role="group" aria-label="صيغة الدعوة" class="invite-output-modes">
+                <button type="button" data-invite-mode="general" aria-pressed="true">عامة للجميع</button>
+                <button type="button" data-invite-mode="single" aria-pressed="false">باسم مشارك</button>
+                <button type="button" data-invite-mode="batch" aria-pressed="false">نسخة لكل مشارك</button>
+              </div>
+            </div>
+            <small data-invite-empty hidden>أضف أسماء في سجل المشاركين لإصدار دعوات بالاسم.</small>
+            <div class="invite-output-choices" hidden>
+              <span>معاينة باسم</span>
+              <select class="control" aria-label="معاينة الدعوة باسم"></select>
+              <button type="button" class="btn primary" data-invite-export>تصدير الدعوة PDF</button>
+            </div>
+            <details hidden>
+              <summary>تحديد المستلمين</summary>
+              <label><input type="checkbox" data-invite-all>تحديد الكل</label>
+              <div class="invite-output-list"></div>
+            </details>
+            <small data-invite-note hidden aria-live="polite"></small>
+          </section>
           <article class="document active" id="docInvitation"></article>
           <article class="document" id="docAgenda"></article>
           <article class="document" id="docMinutes"></article>
@@ -1440,15 +1486,17 @@ function renderAttendanceManager(){if(!$('attendanceManagementList'))return;$('a
 function renderAttendees(){attendees=attendees.map(normalizeParticipant);$('attendeesList').innerHTML=attendees.length?attendees.map(attendeeCard).join(''):'<div class="empty">أضف أعضاء الاجتماع والمدعوين وصفة كل شخص.</div>';$('attendeesList').dispatchEvent(new Event('majalis:participants-rendered'));renderOwnershipSummary();syncOfficerSelectors();renderAttendanceManager();renderDocuments();updateCompletionIndicators();}
 function normalizeParticipantVoteChoice(value){return ['موافق','غير موافق','ممتنع','لم يصوت'].includes(value)?value:'لم يصوت'}
 function normalizeParticipantVoteMap(value){const source=value&&typeof value==='object'&&!Array.isArray(value)?value:{};return Object.fromEntries(Object.entries(source).map(([id,choice])=>[String(id),normalizeParticipantVoteChoice(choice)]))}
-function normalizeAgendaItem(item){const source=item||{},purpose=source.purpose||'مناقشة',ballotPreferenceSet=source.ballotPreferenceSet===true,includeInBallot=ballotPreferenceSet?source.includeInBallot===true:(source.includeInBallot===true||purpose==='تصويت'),participantVotes=normalizeParticipantVoteMap(source.participantVotes),voteTallySource=source.voteTallySource==='participants'?'participants':'manual';return {id:source.id??Date.now(),title:source.title||'',purpose,discussion:source.discussion||'',decision:source.decision||'',owner:source.owner||'',dueCalendar:source.dueCalendar||'gregorian',dueUseBoth:source.dueUseBoth===true,dueDay:source.dueDay||'',dueMonth:source.dueMonth||'',dueYear:source.dueYear||'',vote:source.vote||'لم يجر تصويت',includeInBallot,ballotPreferenceSet,votesFor:numericFieldValue(source.votesFor),votesAgainst:numericFieldValue(source.votesAgainst),votesAbstain:numericFieldValue(source.votesAbstain),participantVotes,voteTallySource}}
+const agendaPurposes=['إحاطة','مناقشة','اعتماد','تصويت','مناقشة وتصويت'];
+function isVotingPurpose(purpose){return purpose==='تصويت'||purpose==='مناقشة وتصويت'}
+function normalizeAgendaItem(item){const source=item||{},purpose=source.purpose||'مناقشة',ballotPreferenceSet=source.ballotPreferenceSet===true,includeInBallot=ballotPreferenceSet?source.includeInBallot===true:(source.includeInBallot===true||isVotingPurpose(purpose)),participantVotes=normalizeParticipantVoteMap(source.participantVotes),voteTallySource=source.voteTallySource==='participants'?'participants':'manual';return {id:source.id??Date.now(),title:source.title||'',purpose,discussion:source.discussion||'',decision:source.decision||'',owner:source.owner||'',dueCalendar:source.dueCalendar||'gregorian',dueUseBoth:source.dueUseBoth===true,dueDay:source.dueDay||'',dueMonth:source.dueMonth||'',dueYear:source.dueYear||'',vote:source.vote||'لم يجر تصويت',includeInBallot,ballotPreferenceSet,votesFor:numericFieldValue(source.votesFor),votesAgainst:numericFieldValue(source.votesAgainst),votesAbstain:numericFieldValue(source.votesAbstain),participantVotes,voteTallySource}}
 function participantVotingWeight(person){const p=normalizeParticipant(person);return ownershipRegisterEnabled()?participantVoteTotal(p):(p.countsQuorum?1:0)}
 function votingParticipants(){return attendees.map(normalizeParticipant).filter(person=>participantVotingWeight(person)>0)}
 function participantVoteTally(item){const x=normalizeAgendaItem(item),people=votingParticipants(),result={votesFor:0,votesAgainst:0,votesAbstain:0,votesNotCast:0,selectedPeople:0,totalPeople:people.length,totalEligible:0};people.forEach(person=>{const weight=participantVotingWeight(person),choice=normalizeParticipantVoteChoice(x.participantVotes[String(person.id)]);result.totalEligible+=weight;if(choice!=='لم يصوت')result.selectedPeople+=1;if(choice==='موافق')result.votesFor+=weight;else if(choice==='غير موافق')result.votesAgainst+=weight;else if(choice==='ممتنع')result.votesAbstain+=weight;else result.votesNotCast+=weight});return result}
 function applyParticipantVoteTally(item){const tally=participantVoteTally(item);item.votesFor=String(tally.votesFor);item.votesAgainst=String(tally.votesAgainst);item.votesAbstain=String(tally.votesAbstain);item.voteTallySource='participants';return tally}
 function participantVoteRows(item){const people=votingParticipants();if(!people.length)return '<div class="participant-vote-empty">لا يوجد مشاركون لديهم حقوق تصويت. أكمل عدد الحصص أو الأسهم وحقوق التصويت في قسم المشاركين.</div>';return `<div class="participant-vote-table-wrap"><table class="participant-vote-table"><thead><tr><th>المشارك</th><th>عدد الأصوات</th><th>التصويت</th></tr></thead><tbody>${people.map(person=>{const choice=normalizeParticipantVoteChoice(item.participantVotes[String(person.id)]),attendance=attendanceLabels[person.attendance]||attendanceLabels.pending;return `<tr data-vote-participant-id="${esc(person.id)}"><td><div class="participant-vote-person"><strong>${esc(person.name||'مشارك دون اسم')}</strong><small>${esc(person.role||'')}${attendance?` · ${esc(attendance)}`:''}</small></div></td><td class="latin-number">${participantVotingWeight(person)}</td><td><select class="control participant-vote-input" data-participant-id="${esc(person.id)}" aria-label="تصويت ${esc(person.name||'المشارك')}"><option value="لم يصوت" ${choice==='لم يصوت'?'selected':''}>لم يصوت</option><option value="موافق" ${choice==='موافق'?'selected':''}>موافق</option><option value="غير موافق" ${choice==='غير موافق'?'selected':''}>غير موافق</option><option value="ممتنع" ${choice==='ممتنع'?'selected':''}>ممتنع</option></select></td></tr>`}).join('')}</tbody></table></div>`}
 function participantVoteDetails(item){const tally=participantVoteTally(item);return `<details class="participant-vote-details"><summary><span class="participant-vote-summary-copy"><span>حصر أصوات المشاركين<small>الجدول مطوي افتراضيًا؛ افتحه وحدد تصويت كل مشارك ليحسب النظام الإجمالي.</small></span></span><span class="participant-vote-progress">تم الحصر: ${tally.selectedPeople} من ${tally.totalPeople}</span></summary><div class="participant-vote-panel"><p class="participant-vote-help">يعتمد عدد الأصوات على حقوق التصويت المسجلة لكل مشارك. لا يحدد النظام النتيجة القانونية تلقائيًا؛ اختر النتيجة النهائية وفق النسبة المطلوبة للقرار.</p>${participantVoteRows(item)}<div class="participant-vote-totals"><div><span>موافقة</span><strong class="participant-tally-for latin-number">${tally.votesFor}</strong></div><div><span>غير موافقة</span><strong class="participant-tally-against latin-number">${tally.votesAgainst}</strong></div><div><span>ممتنعة</span><strong class="participant-tally-abstain latin-number">${tally.votesAbstain}</strong></div><div><span>لم تستخدم</span><strong class="participant-tally-notcast latin-number">${tally.votesNotCast}</strong></div></div></div></details>`}
-function agendaCard(item,i){item=normalizeAgendaItem(item);return `<div class="item agenda-prep-card" data-id="${item.id}"><span class="number agenda-index">${i+1}</span><div class="agenda-prep-field agenda-title-field"><label>عنوان البند</label><input class="control agenda-input" data-key="title" value="${esc(item.title)}" placeholder="موضوع البند"></div><div class="agenda-prep-field agenda-purpose-field"><label>الغرض</label><select class="control agenda-input" data-key="purpose"><option ${item.purpose==='إحاطة'?'selected':''}>إحاطة</option><option ${item.purpose==='مناقشة'?'selected':''}>مناقشة</option><option ${item.purpose==='اعتماد'?'selected':''}>اعتماد</option><option ${item.purpose==='تصويت'?'selected':''}>تصويت</option></select></div><label class="agenda-ballot-option"><input type="checkbox" class="agenda-input agenda-ballot-checkbox" data-key="includeInBallot" ${item.includeInBallot?'checked':''}><span><strong>إدراج هذا البند في بطاقة التصويت</strong><small>تجهز البطاقة مسبقًا مع جدول الأعمال، ويمكن إلغاء الإدراج عند الحاجة.</small></span></label><div class="item-actions"><button class="icon-btn" type="button" data-up="${item.id}" title="رفع البند" aria-label="رفع البند">${iconUp}</button><button class="icon-btn" type="button" data-down="${item.id}" title="خفض البند" aria-label="خفض البند">${iconDown}</button><button class="icon-btn remove" type="button" data-remove-agenda="${item.id}" title="حذف البند" aria-label="حذف البند">${iconTrash}</button></div></div>`}
-function managementAgendaCard(item,i){item=normalizeAgendaItem(item);const hasVoteResult=item.vote!=='لم يجر تصويت',isVotingItem=item.includeInBallot||item.purpose==='تصويت'||hasVoteResult;if(item.voteTallySource==='participants')applyParticipantVoteTally(item);const due=agendaDueDate(item),dueMode=item.dueUseBoth?'both':item.dueCalendar,dueMarkup=due?formatDateHtmlFor(due,dueMode):'اختر التاريخ',countTotal=cleanNumber(item.votesFor)+cleanNumber(item.votesAgainst)+cleanNumber(item.votesAbstain),available=capitalVotesTotal(),over=ownershipRegisterEnabled()&&available>0&&countTotal>available,sourceLabel=item.voteTallySource==='participants'?'محسوبة من حصر أصوات المشاركين':'يمكن إدخالها مباشرة أو احتسابها من الجدول المطوي';return `<article class="management-agenda-card ${isVotingItem?'vote-item':'no-vote-item'}" data-management-agenda-id="${item.id}"><div class="management-agenda-title"><div><span class="number">${i+1}</span><div><strong>${esc(item.title||`البند ${i+1}`)}</strong><small>${esc(item.purpose||'')}</small></div></div>${isVotingItem?`<span class="vote-state-chip has-vote">${hasVoteResult?'تم تسجيل التصويت':'معد للتصويت'}</span>`:''}</div><div class="form-grid"><div class="field w12"><label>خلاصة المناقشة</label><textarea class="control agenda-result-input" data-key="discussion" placeholder="أبرز ما دار حول البند">${esc(item.discussion)}</textarea><div class="info-help"><span class="info-mark">i</span><span>سجل أبرز الآراء والملاحظات والتحفظات بصياغة مختصرة ومحايدة.</span></div></div><div class="field w8"><label>القرار أو الإجراء الناتج</label><textarea class="control agenda-result-input" data-key="decision" placeholder="نص القرار أو الإجراء الناتج">${esc(item.decision)}</textarea></div><div class="field"><label>المسؤول</label><input class="control agenda-result-input" data-key="owner" value="${esc(item.owner)}" placeholder="الاسم أو الإدارة"></div><div class="field w6"><div class="date-field-head"><label>موعد التنفيذ</label></div><div class="unified-date-control"><button class="date-display-button" type="button" data-open-date-picker="due" data-agenda-id="${item.id}" aria-haspopup="dialog"><span class="date-display-value ${due?'':'empty'}">${dueMarkup}</span><span class="date-display-icon" aria-hidden="true">▣</span></button><label class="quorum-check date-both-toggle"><input type="checkbox" class="agenda-result-input date-use-both" data-key="dueUseBoth" ${item.dueUseBoth?'checked':''}><span>استخدم التاريخين الهجري والميلادي</span></label></div></div><div class="field w6"><label>نتيجة التصويت</label><select class="control agenda-result-input vote-result-select" data-key="vote"><option ${item.vote==='لم يجر تصويت'?'selected':''}>لم يجر تصويت</option><option ${item.vote==='موافق'?'selected':''}>موافق</option><option ${item.vote==='موافق مع تحفظ'?'selected':''}>موافق مع تحفظ</option><option ${item.vote==='مرفوض'?'selected':''}>مرفوض</option><option ${item.vote==='مؤجل'?'selected':''}>مؤجل</option></select><div class="info-help"><span class="info-mark">i</span><span>سجل النتيجة النهائية وفق النسبة النظامية أو التعاقدية المطلوبة للقرار.</span></div></div>${isVotingItem?participantVoteDetails(item):''}<div class="vote-counts-grid" ${isVotingItem?'':'hidden'}><div class="vote-entry-source-note"><strong>الإجماليات النهائية:</strong> <span class="vote-entry-source-text">${sourceLabel}</span>.</div><div><label>أصوات موافقة</label><input class="control agenda-result-input latin-number" data-key="votesFor" inputmode="numeric" value="${esc(item.votesFor)}" placeholder="0"></div><div><label>أصوات غير موافقة</label><input class="control agenda-result-input latin-number" data-key="votesAgainst" inputmode="numeric" value="${esc(item.votesAgainst)}" placeholder="0"></div><div><label>أصوات ممتنعة</label><input class="control agenda-result-input latin-number" data-key="votesAbstain" inputmode="numeric" value="${esc(item.votesAbstain)}" placeholder="0"></div><div><label>إجمالي الأصوات المسجلة</label><div class="vote-count-total">${countTotal}</div></div><div class="vote-count-status ${over?'bad':''}">${over?`إجمالي الأصوات المسجلة يتجاوز حقوق التصويت الممثلة (${available}).`:(ownershipRegisterEnabled()&&available?`حقوق التصويت الممثلة في الاجتماع: ${available}.`:'يمكن تسجيل الأعداد مباشرة أو حصرها حسب المشاركين.')}</div></div></div></article>`}
+function agendaCard(item,i){item=normalizeAgendaItem(item);return `<div class="item agenda-prep-card" data-id="${item.id}"><span class="number agenda-index">${i+1}</span><div class="agenda-prep-field agenda-title-field"><label>عنوان البند</label><input class="control agenda-input" data-key="title" value="${esc(item.title)}" placeholder="موضوع البند"></div><div class="agenda-prep-field agenda-purpose-field"><label>الغرض</label><select class="control agenda-input" data-key="purpose">${agendaPurposes.map(label=>`<option ${item.purpose===label?'selected':''}>${label}</option>`).join('')}</select></div><label class="agenda-ballot-option"><input type="checkbox" class="agenda-input agenda-ballot-checkbox" data-key="includeInBallot" ${item.includeInBallot?'checked':''}><span><strong>إدراج هذا البند في بطاقة التصويت</strong><small>تجهز البطاقة مسبقًا مع جدول الأعمال، ويمكن إلغاء الإدراج عند الحاجة.</small></span></label><div class="item-actions"><button class="icon-btn" type="button" data-up="${item.id}" title="رفع البند" aria-label="رفع البند">${iconUp}</button><button class="icon-btn" type="button" data-down="${item.id}" title="خفض البند" aria-label="خفض البند">${iconDown}</button><button class="icon-btn remove" type="button" data-remove-agenda="${item.id}" title="حذف البند" aria-label="حذف البند">${iconTrash}</button></div></div>`}
+function managementAgendaCard(item,i){item=normalizeAgendaItem(item);const hasVoteResult=item.vote!=='لم يجر تصويت',isVotingItem=item.includeInBallot||isVotingPurpose(item.purpose)||hasVoteResult;if(item.voteTallySource==='participants')applyParticipantVoteTally(item);const due=agendaDueDate(item),dueMode=item.dueUseBoth?'both':item.dueCalendar,dueMarkup=due?formatDateHtmlFor(due,dueMode):'اختر التاريخ',countTotal=cleanNumber(item.votesFor)+cleanNumber(item.votesAgainst)+cleanNumber(item.votesAbstain),available=capitalVotesTotal(),over=ownershipRegisterEnabled()&&available>0&&countTotal>available,sourceLabel=item.voteTallySource==='participants'?'محسوبة من حصر أصوات المشاركين':'يمكن إدخالها مباشرة أو احتسابها من الجدول المطوي';return `<article class="management-agenda-card ${isVotingItem?'vote-item':'no-vote-item'}" data-management-agenda-id="${item.id}"><div class="management-agenda-title"><div><span class="number">${i+1}</span><div><strong>${esc(item.title||`البند ${i+1}`)}</strong><small>${esc(item.purpose||'')}</small></div></div>${isVotingItem?`<span class="vote-state-chip has-vote">${hasVoteResult?'تم تسجيل التصويت':'معد للتصويت'}</span>`:''}</div><div class="form-grid"><div class="field w12"><label>خلاصة المناقشة</label><textarea class="control agenda-result-input" data-key="discussion" placeholder="أبرز ما دار حول البند">${esc(item.discussion)}</textarea><div class="info-help"><span class="info-mark">i</span><span>سجل أبرز الآراء والملاحظات والتحفظات بصياغة مختصرة ومحايدة.</span></div></div><div class="field w8"><label>القرار أو الإجراء الناتج</label><textarea class="control agenda-result-input" data-key="decision" placeholder="نص القرار أو الإجراء الناتج">${esc(item.decision)}</textarea></div><div class="field"><label>المسؤول</label><input class="control agenda-result-input" data-key="owner" value="${esc(item.owner)}" placeholder="الاسم أو الإدارة"></div><div class="field w6"><div class="date-field-head"><label>موعد التنفيذ</label></div><div class="unified-date-control"><button class="date-display-button" type="button" data-open-date-picker="due" data-agenda-id="${item.id}" aria-haspopup="dialog"><span class="date-display-value ${due?'':'empty'}">${dueMarkup}</span><span class="date-display-icon" aria-hidden="true">▣</span></button><label class="quorum-check date-both-toggle"><input type="checkbox" class="agenda-result-input date-use-both" data-key="dueUseBoth" ${item.dueUseBoth?'checked':''}><span>استخدم التاريخين الهجري والميلادي</span></label></div></div><div class="field w6"><label>نتيجة التصويت</label><select class="control agenda-result-input vote-result-select" data-key="vote"><option ${item.vote==='لم يجر تصويت'?'selected':''}>لم يجر تصويت</option><option ${item.vote==='موافق'?'selected':''}>موافق</option><option ${item.vote==='موافق مع تحفظ'?'selected':''}>موافق مع تحفظ</option><option ${item.vote==='مرفوض'?'selected':''}>مرفوض</option><option ${item.vote==='مؤجل'?'selected':''}>مؤجل</option></select><div class="info-help"><span class="info-mark">i</span><span>سجل النتيجة النهائية وفق النسبة النظامية أو التعاقدية المطلوبة للقرار.</span></div></div>${isVotingItem?participantVoteDetails(item):''}<div class="vote-counts-grid" ${isVotingItem?'':'hidden'}><div class="vote-entry-source-note"><strong>الإجماليات النهائية:</strong> <span class="vote-entry-source-text">${sourceLabel}</span>.</div><div><label>أصوات موافقة</label><input class="control agenda-result-input latin-number" data-key="votesFor" inputmode="numeric" value="${esc(item.votesFor)}" placeholder="0"></div><div><label>أصوات غير موافقة</label><input class="control agenda-result-input latin-number" data-key="votesAgainst" inputmode="numeric" value="${esc(item.votesAgainst)}" placeholder="0"></div><div><label>أصوات ممتنعة</label><input class="control agenda-result-input latin-number" data-key="votesAbstain" inputmode="numeric" value="${esc(item.votesAbstain)}" placeholder="0"></div><div><label>إجمالي الأصوات المسجلة</label><div class="vote-count-total">${countTotal}</div></div><div class="vote-count-status ${over?'bad':''}">${over?`إجمالي الأصوات المسجلة يتجاوز حقوق التصويت الممثلة (${available}).`:(ownershipRegisterEnabled()&&available?`حقوق التصويت الممثلة في الاجتماع: ${available}.`:'يمكن تسجيل الأعداد مباشرة أو حصرها حسب المشاركين.')}</div></div></div></article>`}
 function refreshVoteCountsCard(card,item){if(!card||!item)return;const total=cleanNumber(item.votesFor)+cleanNumber(item.votesAgainst)+cleanNumber(item.votesAbstain),available=capitalVotesTotal(),totalBox=card.querySelector('.vote-count-total'),status=card.querySelector('.vote-count-status'),source=card.querySelector('.vote-entry-source-text');if(totalBox)totalBox.textContent=String(total);if(source)source.textContent=item.voteTallySource==='participants'?'محسوبة من حصر أصوات المشاركين':'مدخلة أو معدلة مباشرة';if(status){const over=ownershipRegisterEnabled()&&available>0&&total>available;status.classList.toggle('bad',over);status.textContent=over?`إجمالي الأصوات المسجلة يتجاوز حقوق التصويت الممثلة (${available}).`:(ownershipRegisterEnabled()&&available?`حقوق التصويت الممثلة في الاجتماع: ${available}.`:'يمكن تسجيل الأعداد مباشرة أو حصرها حسب المشاركين.')}}
 function refreshParticipantVoteTallyCard(card,item){if(!card||!item)return;const tally=applyParticipantVoteTally(item),values={votesFor:tally.votesFor,votesAgainst:tally.votesAgainst,votesAbstain:tally.votesAbstain};Object.entries(values).forEach(([key,value])=>{const input=card.querySelector(`.agenda-result-input[data-key="${key}"]`);if(input)input.value=String(value)});const progress=card.querySelector('.participant-vote-progress');if(progress)progress.textContent=`تم الحصر: ${tally.selectedPeople} من ${tally.totalPeople}`;const map=[['.participant-tally-for',tally.votesFor],['.participant-tally-against',tally.votesAgainst],['.participant-tally-abstain',tally.votesAbstain],['.participant-tally-notcast',tally.votesNotCast]];map.forEach(([selector,value])=>{const el=card.querySelector(selector);if(el)el.textContent=String(value)});refreshVoteCountsCard(card,item)}
 function renderManagementAgenda(){if(!$('managementAgendaList'))return;agendaItems=agendaItems.map(item=>{const normalized=normalizeAgendaItem(item);if(normalized.voteTallySource==='participants')applyParticipantVoteTally(normalized);return normalized});$('managementAgendaList').innerHTML=agendaItems.length?agendaItems.map(managementAgendaCard).join(''):'<div class="management-empty">أضف بنود جدول الأعمال في المرحلة الثالثة، ثم عد إلى إدارة الاجتماع لتسجيل المداولات والنتائج.</div>';updateCompletionIndicators()}
@@ -1539,7 +1587,9 @@ function renderDocuments(){ if(!$('docInvitation'))return; syncMinutesApprovalMo
  const ownershipSummaryMarkup=`<div class="ownership-doc-summary"><div><span>إجمالي ${ownershipUnitWord()}</span><strong class="latin-number">${ownershipUnitsTotal}</strong></div><div><span>${ownershipUnitWord()} الممثلة في الاجتماع</span><strong class="latin-number">${ownershipRepresented}</strong><small class="latin-number">من إجمالي ${ownershipUnitsTotal} (${percentText(ownershipRepresented,ownershipUnitsTotal)})</small></div><div><span>حقوق التصويت الممثلة</span><strong class="latin-number">${ownershipTotalsData.votes}</strong><small class="latin-number">من إجمالي ${ownershipVotesTotal} (${percentText(ownershipTotalsData.votes,ownershipVotesTotal)})</small></div></div>`;
  const tallyItems=agendaItems.filter(x=>x.vote&&x.vote!=='لم يجر تصويت');
  const tallyRows=tallyItems.length?tallyItems.map((x,i)=>{const yes=cleanNumber(x.votesFor),no=cleanNumber(x.votesAgainst),abstain=cleanNumber(x.votesAbstain),total=yes+no+abstain;return `<tr><td>${i+1}</td><td><strong>${esc(x.title||'')}</strong>${x.decision?`<div>${esc(x.decision)}</div>`:''}</td><td class="latin-number">${yes}</td><td class="latin-number">${no}</td><td class="latin-number">${abstain}</td><td class="latin-number">${total}</td><td>${esc(x.vote||'')}</td></tr>`}).join(''):'<tr><td colspan="7">لا توجد بنود مسجل عليها تصويت.</td></tr>';
- $('docInvitation').innerHTML=commonHeader('دعوة الاجتماع','وثيقة الدعوة',{documentDate:invitationDocumentDate})+`<div class="doc-body invitation-doc-body"><p>السادة أعضاء ${meeting} في ${entity}</p><p>السلام عليكم ورحمة الله وبركاته</p>${invitationIntroLine}<p>يسرنا دعوتكم لحضور <strong>${title}</strong>، وذلك في الموعد والوسيلة الموضحين أدناه.</p>${commonMeta()}<h3>جدول الأعمال</h3><table class="doc-table agenda-document-table"><thead><tr><th>م</th><th>الموضوع</th><th>الغرض</th></tr></thead><tbody>${agendaRows}</tbody></table>${invitationAttachmentsLine}${invitationClosingLine}${inviteSenderLine}</div>`+footer();
+ const inviteRecipient=syncInvitationOutput();
+ const inviteAddress=inviteRecipient===null?`<p>السادة أعضاء ${meeting} في ${entity}</p>`:invitationAddress(inviteRecipient);
+ $('docInvitation').innerHTML=commonHeader('دعوة الاجتماع','وثيقة الدعوة',{documentDate:invitationDocumentDate})+`<div class="doc-body invitation-doc-body">${inviteAddress}<p>السلام عليكم ورحمة الله وبركاته</p>${invitationIntroLine}<p>يسرنا دعوتكم لحضور <strong>${title}</strong>، وذلك في الموعد والوسيلة الموضحين أدناه.</p>${commonMeta()}<h3>جدول الأعمال</h3><table class="doc-table agenda-document-table"><thead><tr><th>م</th><th>الموضوع</th><th>الغرض</th></tr></thead><tbody>${agendaRows}</tbody></table>${invitationAttachmentsLine}${invitationClosingLine}${inviteSenderLine}</div>`+footer();
  $('docAgenda').innerHTML=commonHeader('جدول الأعمال','وثيقة التحضير')+`<div class="doc-body">${commonMeta()}<table class="doc-table agenda-document-table"><thead><tr><th>م</th><th>الموضوع</th><th>الغرض</th></tr></thead><tbody>${agendaRows}</tbody></table></div>`+footer();
  $('docMinutes').innerHTML=commonHeader('محضر الاجتماع',minutesStatus==='approved'?'وثيقة المحضر المعتمد':'وثيقة المحضر')+`<div class="doc-body minutes-doc-body">${commonMeta()}<p><strong>حالة المحضر:</strong> <span class="status-chip ${minutesStatusClass}">${esc(minutesStatusLabel)}</span></p>${minutesIntroLine}${chairLine}${secretaryLine}${quorumStatusLine}${approvalLine}${waiverLine}${minutesAttendanceSection}<h3>المداولات والقرارات</h3><table class="doc-table minutes-table"><thead><tr><th>م</th><th>الموضوع والمناقشة</th><th>القرار أو الإجراء</th></tr></thead><tbody>${minutesRows}</tbody></table>${closingNoteLine}${endLine}${minutesFinalBlock()}${defaultClosingLine()}</div>`+footer();
  $('docDecisions').innerHTML=commonHeader('سجل القرارات والمتابعة','وثيقة المتابعة')+`<div class="doc-body">${commonMeta()}<table class="doc-table"><thead><tr><th>م</th><th>القرار أو التكليف</th><th>المسؤول</th><th>الموعد</th><th>الحالة</th></tr></thead><tbody>${decisionRows}</tbody></table></div>`+footer();
@@ -1568,6 +1618,82 @@ function renderDocuments(){ if(!$('docInvitation'))return; syncMinutesApprovalMo
  }
  refreshMeetingIdentity();updateCompletionIndicators();
 }
+// Recipient choices belong to the current preview only. The meeting and organization
+// snapshots are collected from fields with IDs, so neither selector nor checkboxes have IDs.
+const inviteOutput=$('invitationOutput');
+const invitePreview=inviteOutput.querySelector('select');
+const inviteList=inviteOutput.querySelector('.invite-output-list');
+const inviteAll=inviteOutput.querySelector('[data-invite-all]');
+const inviteExport=inviteOutput.querySelector('[data-invite-export]');
+let inviteRosterKey='';
+function resetInvitationOutput(){
+ inviteOutput.dataset.mode='general';
+ inviteOutput.querySelector('details').open=false;
+ inviteRosterKey='';
+ invitePreview.replaceChildren();
+ inviteList.replaceChildren();
+}
+function invitationRecipients(){
+ // Use the public names on the roster, independently of attendance or voting rights.
+ return attendees.map((p,i)=>({key:String(p.id??'row-'+i),name:String(p.name||'').trim()})).filter(p=>p.name);
+}
+function syncInvitationOutput(){
+ const people=invitationRecipients(),rosterKey=JSON.stringify(people);
+ const noun=({partners:'شريك',shareholders:'مساهم',board:'عضو'})[$('meetingType').value]||'مشارك';
+ const details=inviteOutput.querySelector('details');
+ if(!people.length)inviteOutput.dataset.mode='general';
+ const mode=inviteOutput.dataset.mode,batch=mode==='batch';
+ for(const button of inviteOutput.querySelectorAll('[data-invite-mode]')){
+  const kind=button.dataset.inviteMode;
+  button.disabled=kind!=='general'&&!people.length;
+  button.setAttribute('aria-pressed',String(kind===mode));
+  if(kind!=='general')button.textContent=(kind==='single'?'باسم ':'نسخة لكل ')+noun;
+ }
+ inviteOutput.querySelector('[data-invite-empty]').hidden=!!people.length;
+ inviteOutput.querySelector('.invite-output-choices').hidden=mode==='general';
+ details.hidden=!batch;
+ const note=inviteOutput.querySelector('[data-invite-note]');
+ note.hidden=!batch;
+ if(mode==='general')return null;
+ if(inviteRosterKey!==rosterKey){
+  const excluded=new Set(Array.from(inviteList.querySelectorAll('input:not(:checked)'),input=>input.value));
+  inviteList.replaceChildren(...people.map(person=>{
+   const label=document.createElement('label'),input=document.createElement('input');
+   input.type='checkbox';input.value=person.key;input.checked=!excluded.has(person.key);
+   label.append(input,person.name);
+   return label;
+  }));
+  inviteRosterKey=rosterKey;
+ }
+ const included=new Set(Array.from(inviteList.querySelectorAll('input:checked'),input=>input.value));
+ const selected=batch?people.filter(p=>included.has(p.key)):people;
+ const count=selected.length;
+ inviteAll.checked=count===people.length;
+ inviteAll.indeterminate=count>0&&count<people.length;
+ const previous=invitePreview.value;
+ invitePreview.replaceChildren(...selected.map(p=>new Option(p.name,p.key)));
+ if(selected.some(p=>p.key===previous))invitePreview.value=previous;
+ invitePreview.disabled=inviteExport.disabled=!count;
+ inviteExport.textContent=batch?'تصدير الدعوات ('+count+') PDF':'تصدير الدعوة PDF';
+ details.querySelector('summary').textContent='تحديد المستلمين ('+count+' من '+people.length+')';
+ note.textContent=count?'المعاينة للاسم المختار. تبدأ دعوة كل مستلم محدد في صفحة مستقلة ضمن ملف PDF.':'حدد مستلما على الأقل للمعاينة والتصدير.';
+ return invitePreview.options[invitePreview.selectedIndex]?.textContent||'';
+}
+function invitationAddress(name){
+ return name?'<p class="invitation-address">إلى <strong><bdi>'+esc(name)+'</bdi></strong></p>':'<p class="invitation-address">اختر مستلما للمعاينة</p>';
+}
+inviteOutput.addEventListener('click',e=>{
+ const button=e.target.closest('[data-invite-mode]');
+ if(button){inviteOutput.dataset.mode=button.dataset.inviteMode;renderDocuments()}
+ if(e.target.closest('[data-invite-export]'))$('printCurrent').click();
+});
+// A change of addressee should not flag the saved meeting as modified.
+inviteOutput.addEventListener('input',e=>e.stopPropagation());
+inviteOutput.addEventListener('change',e=>{
+ e.stopPropagation();
+ if(e.target===inviteAll)inviteList.querySelectorAll('input').forEach(input=>input.checked=inviteAll.checked);
+ renderDocuments();
+});
 function activeDocument(){return document.querySelector('.document.active:not([hidden])')||$('docInvitation')}
 function extractPrintSections(docEl){
  // Preserve the rendered decision card's typography before moving it to the print document.
@@ -1798,13 +1924,27 @@ function printStylesheet(){
 .ownership-doc-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2mm;margin:2.5mm 0}.ownership-doc-summary>div{border:1px solid #DDE3EA;border-radius:2.5mm;background:#F8FAFC;padding:2mm}.ownership-doc-summary span{display:block;color:#677386;font-size:7.5pt}.ownership-doc-summary strong{display:block;color:#0B1A2B;font-size:9pt;margin-top:.5mm}.ownership-doc-summary small{display:block;color:#677386;font-size:6.8pt;line-height:1.35;margin-top:.5mm;font-weight:600}.ownership-table,.vote-tally-table{table-layout:fixed}.ownership-table th:first-child,.ownership-table td:first-child,.vote-tally-table th:first-child,.vote-tally-table td:first-child{width:8.5mm;text-align:center}.ownership-table th:nth-child(2),.ownership-table td:nth-child(2){width:30%}.ownership-table th:nth-child(n+3),.ownership-table td:nth-child(n+3){font-size:7.5pt;text-align:center}.vote-tally-table th:nth-child(2),.vote-tally-table td:nth-child(2){width:auto}.vote-tally-table th:nth-child(n+3),.vote-tally-table td:nth-child(n+3){width:13%;text-align:center}.reference{font-size:7pt;color:#6F7988}.latin-number{font-variant-numeric:tabular-nums}
 @media print{.print-page{margin:0}}`;
 }
+function preparePrintDocuments(mode){
+ const docs=mode==='all'?Array.from(document.querySelectorAll('.document:not([hidden])')):[activeDocument()];
+ const batch=inviteOutput.dataset.mode==='batch'&&docs.includes($('docInvitation'));
+ if(batch&&!invitePreview.options.length)return [];
+ // Start a fresh pagination run per addressee, even for invitations longer than a page.
+ return docs.flatMap(doc=>{
+  if(!batch||doc!==$('docInvitation'))return [extractPrintSections(doc)];
+  const copy=doc.cloneNode(true),address=copy.querySelector('.invitation-address bdi');
+  return Array.from(invitePreview.options,option=>{
+   address.textContent=option.textContent;
+   return extractPrintSections(copy);
+  });
+ });
+}
 function printDocuments(mode){
  printMode=mode;
  renderDocuments();
- const docs=mode==='all'?Array.from(document.querySelectorAll('.document:not([hidden])')):[activeDocument()];
- const docsData=docs.map(extractPrintSections);
+ const docsData=preparePrintDocuments(mode);
+ if(!docsData.length){alert('حدد مستلما على الأقل لتصدير الدعوات.');return}
  const org=($('entityName').value||'الجهة').trim().replace(/\s+/g,'_');
- const printTitle=`majalis_${org}_${mode==='all'?'package':'document'}`;
+ const printTitle=esc(`majalis_${org}_${mode==='all'?'package':docsData.length>1?'invitations':'document'}`);
  const printWin=window.open('','_blank','width=900,height=1000');
  if(!printWin){alert('يبدو أن المتصفح منع فتح نافذة الطباعة. يرجى السماح بالنوافذ المنبثقة لهذا الموقع ثم المحاولة مجددًا.');return;}
  printWin.document.open();
@@ -1914,6 +2054,7 @@ function assistantPersistenceSignature(payload={}){const ownershipSnapshot=clone
 function captureMajalisSnapshot(){return {version:TOOL_VERSION,currentStep,calendar,attendees:clonePlain(attendees)||[],agendaItems:clonePlain(agendaItems)||[],meetingAttachments:clonePlain(meetingAttachments)||[],voteTallyCommittee:clonePlain(voteTallyCommittee)||[],ownershipSnapshot:clonePlain(buildOwnershipSnapshot()),assistantConversation:window.MajalisAssistantBridge?.captureConversation?.()||null,entityLogoSrc,fields:collectFormValues()}}
 function applyMajalisSnapshot(payload,options={}){
   if(!payload||typeof payload!=='object')return false;
+  resetInvitationOutput();
   const wasReady=autoSaveReady;autoSaveReady=false;
   try{
     ['inviteSenderSourceMode','chairSourceMode','secretarySourceMode'].forEach(id=>{if($(id))$(id).value='participant'});
@@ -1951,6 +2092,7 @@ function resetFormControls(){
   $('meetingMinute').value='0';$('meetingPeriod').value='صباحا';$('endMinute').value='0';$('endPeriod').value='صباحا';$('quorumStatus').value='pending';$('minutesStatus').value='preparing';if($('minutesApprovalMode'))$('minutesApprovalMode').value='none';syncMinutesApprovalMode();
 }
 function startNewMeetingFromOrganization(settings){
+  resetInvitationOutput();
   const wasReady=autoSaveReady;autoSaveReady=false;
   try{
     resetFormControls();fillEntities();
@@ -2011,7 +2153,7 @@ document.addEventListener('input',e=>{
  if(e.target.classList.contains('invite-sender-source-mode')||e.target.classList.contains('invite-sender-participant')||e.target.classList.contains('invite-sender-manual-input')){updateInviteSenderFromControl();return}
  if(e.target.classList.contains('officer-source-mode')||e.target.classList.contains('officer-participant-select')||e.target.classList.contains('officer-manual-input')){if(updateOfficerFromControl(e.target))return}
  if(e.target.classList.contains('attendee-input')){const card=e.target.closest('.item'),item=attendees.find(x=>x.id===Number(card.dataset.id));if(item){const key=e.target.dataset.key;item[key]=e.target.classList.contains('latin-number')?numericFieldValue(e.target.value):e.target.value;refreshParticipantOwnershipCard(card,item)}renderOwnershipSummary();syncOfficerSelectors();renderAttendanceManager();renderDocuments();return}
- if(e.target.classList.contains('agenda-input')){const card=e.target.closest('.item'),item=agendaItems.find(x=>x.id===Number(card.dataset.id));if(item){const key=e.target.dataset.key;item[key]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(key==='includeInBallot')item.ballotPreferenceSet=true;if(key==='purpose'&&!item.ballotPreferenceSet)item.includeInBallot=e.target.value==='تصويت'}renderDocuments();updateCompletionIndicators();return}
+ if(e.target.classList.contains('agenda-input')){const card=e.target.closest('.item'),item=agendaItems.find(x=>x.id===Number(card.dataset.id));if(item){const key=e.target.dataset.key;item[key]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(key==='includeInBallot')item.ballotPreferenceSet=true;if(key==='purpose'&&!item.ballotPreferenceSet)item.includeInBallot=isVotingPurpose(e.target.value)}renderDocuments();updateCompletionIndicators();return}
  if(e.target.classList.contains('tally-committee-input')){const row=e.target.closest('[data-tally-member-id]'),member=voteTallyCommittee.find(item=>String(item.id)===String(row?.dataset.tallyMemberId));if(member)member.name=e.target.value;renderDocuments();return}if(e.target.classList.contains('agenda-attachment-input')){const row=e.target.closest('[data-attachment-id]'),item=meetingAttachments.find(x=>x.id===Number(row.dataset.attachmentId));if(item)item.name=e.target.value;renderDocuments();updateCompletionIndicators();return}
  if(e.target.classList.contains('agenda-result-input')){const card=e.target.closest('[data-management-agenda-id]'),item=agendaItems.find(x=>x.id===Number(card.dataset.managementAgendaId));if(!item)return;item[e.target.dataset.key]=e.target.type==='checkbox'?e.target.checked:(e.target.classList.contains('latin-number')?numericFieldValue(e.target.value):e.target.value);if(['votesFor','votesAgainst','votesAbstain'].includes(e.target.dataset.key)){item.voteTallySource='manual';refreshVoteCountsCard(card,item)}if(e.target.dataset.key==='dueUseBoth')renderManagementAgenda();renderDocuments();updateCompletionIndicators();return}
  if(e.target.classList.contains('live'))renderDocuments();
@@ -2030,7 +2172,7 @@ document.addEventListener('change',e=>{
  else if(e.target.classList.contains('date-part')){if(calendar==='both'){const match=e.target.id.match(/^(invite|meeting)(G|H)/);if(match){const source=match[2]==='H'?'hijri':'gregorian';dateEditSource[match[1]]=source;syncDatePair(match[1],source)}}updateDatePreviews();updateDateStatus()}
  else if(e.target.classList.contains('attendee-quorum')){const card=e.target.closest('.item'),item=attendees.find(x=>x.id===Number(card.dataset.id));if(item)item.countsQuorum=e.target.checked;renderAttendees()}
  else if(e.target.classList.contains('attendance-input')){const row=e.target.closest('[data-attendance-id]'),item=attendees.find(x=>x.id===Number(row.dataset.attendanceId));if(item)item.attendance=e.target.value;syncAttendanceCounts();renderDocuments()}
- else if(e.target.classList.contains('agenda-input')){const card=e.target.closest('.item'),item=agendaItems.find(x=>x.id===Number(card.dataset.id));if(item){const key=e.target.dataset.key;item[key]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(key==='includeInBallot')item.ballotPreferenceSet=true;if(key==='purpose'&&!item.ballotPreferenceSet)item.includeInBallot=e.target.value==='تصويت';if(key==='purpose'){renderAgenda();return}}renderDocuments();updateCompletionIndicators()}
+ else if(e.target.classList.contains('agenda-input')){const card=e.target.closest('.item'),item=agendaItems.find(x=>x.id===Number(card.dataset.id));if(item){const key=e.target.dataset.key;item[key]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(key==='includeInBallot')item.ballotPreferenceSet=true;if(key==='purpose'&&!item.ballotPreferenceSet)item.includeInBallot=isVotingPurpose(e.target.value);if(key==='purpose'){renderAgenda();return}}renderDocuments();updateCompletionIndicators()}
  else if(e.target.classList.contains('agenda-result-input')){const card=e.target.closest('[data-management-agenda-id]'),item=agendaItems.find(x=>x.id===Number(card.dataset.managementAgendaId));if(!item)return;item[e.target.dataset.key]=e.target.type==='checkbox'?e.target.checked:(e.target.classList.contains('latin-number')?numericFieldValue(e.target.value):e.target.value);if(['votesFor','votesAgainst','votesAbstain'].includes(e.target.dataset.key))item.voteTallySource='manual';if(e.target.dataset.key==='vote')renderManagementAgenda();else if(e.target.dataset.key==='dueUseBoth')renderManagementAgenda();renderDocuments();updateCompletionIndicators()}
  else if(e.target.id==='minutesParticipantSignatures'){if(e.target.checked)$('minutesParticipantNames').checked=true;syncDocumentOptionVisibility();renderDocuments()}
  else if(e.target.id==='minutesParticipantNames'){if(!e.target.checked)$('minutesParticipantSignatures').checked=false;syncDocumentOptionVisibility();renderDocuments()}
