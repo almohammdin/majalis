@@ -2117,6 +2117,11 @@ function applyMajalisSnapshot(payload,options={}){
     voteTallyCommittee=Array.isArray(payload.voteTallyCommittee)?payload.voteTallyCommittee.map(normalizeVoteTallyCommitteeMember):[];
     entityLogoSrc=options.entityLogoSrc??payload.entityLogoSrc??'';
     renderLogoPreview();renderAttendees();renderAgenda();renderAgendaAttachments();renderVoteTallyCommittee();
+    // The agenda selector has no matching options until the archived items have rendered.
+    const decisionAgenda=$('decisionCardAgendaId'), savedAgendaId=String(payload.fields?.decisionCardAgendaId??'');
+    if(decisionAgenda&&savedAgendaId&&Array.from(decisionAgenda.options).some(o=>o.value===savedAgendaId)){
+      decisionAgenda.value=savedAgendaId;
+    }
     migrateDatePreferences(payload);window.refreshUnifiedTimeDisplays?.();updateRule();syncDocumentOptionVisibility();renderAttendanceManager();renderDocuments();
     showStep(Number(options.step||payload.currentStep||1),false);
     window.dispatchEvent(new CustomEvent('majalis:assistant-conversation',{detail:payload.assistantConversation||null}));
